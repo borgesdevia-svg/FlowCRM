@@ -1,6 +1,6 @@
 "use client";
 // Cartão "Documentos" da ficha do lead: carregar, abrir e apagar ficheiros
-// (faturas, propostas, contratos...). Fase 1 de PLANO-EMAIL-DOCUMENTOS.md.
+// (faturas, propostas, contratos...). Fase 1 de RESUMO-SESSAO.md.
 // O envio é feito em 3 passos (ver lib/acoes/documentos.js): preparar no servidor,
 // enviar do browser diretamente para o Storage e confirmar no servidor
 // (que converte as imagens para WebP).

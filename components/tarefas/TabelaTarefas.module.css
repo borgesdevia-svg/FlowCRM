@@ -15,8 +15,7 @@
   margin: -6px 0 2px;
 }
 
-.botaoTexto,
-.botaoTextoForte {
+.botaoTexto {
   padding: 4px 2px;
   border: none;
   background: none;
@@ -26,12 +25,7 @@
   cursor: pointer;
 }
 
-.botaoTextoForte {
-  font-weight: 600;
-}
-
-.botaoTexto:hover,
-.botaoTextoForte:hover {
+.botaoTexto:hover {
   text-decoration: underline;
 }
 
@@ -102,8 +96,7 @@
 }
 
 /* ---------- círculo: um clique seleciona (a barra tem "Marcar como feita") ---------- */
-.circulo,
-.zonaCirculo {
+.circulo {
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -249,8 +242,7 @@
     align-items: flex-start;
   }
 
-  .circulo,
-  .zonaCirculo {
+  .circulo {
     margin-top: 1px;
   }
 

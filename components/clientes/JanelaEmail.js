@@ -1,5 +1,5 @@
 "use client";
-// Escrever um e-mail ao lead DENTRO do CRM (PLANO-EMAIL-DOCUMENTOS.md, Fase 2).
+// Escrever um e-mail ao lead DENTRO do CRM (RESUMO-SESSAO.md, Fase 2).
 // Sai pela conta de e-mail da própria pessoa (A minha conta › Conta de e-mail), por SMTP.
 // O texto começa com a mensagem do início da pessoa (página E-mails, com {saudacao}, {nome}...)
 // e acaba na assinatura. Pode usar um modelo (página E-mails › Modelos) e anexar documentos do lead.

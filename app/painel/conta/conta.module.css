@@ -112,7 +112,7 @@
   font-weight: 600;
 }
 
-/* subtítulo dentro de um cartão (ex.: "Texto pré-escrito" nas Definições de e-mail) */
+/* subtítulo dentro de um cartão (ex.: o estado da conta de e-mail) */
 .topoCartao h3 {
   margin-top: 8px;
   padding-top: 16px;
