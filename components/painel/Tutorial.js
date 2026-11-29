@@ -71,6 +71,12 @@ function criarPassos(nome, eAdmin) {
         "As coisas que tens de fazer, cada uma com data: ligar a um lead, enviar uma proposta, marcar uma reunião. Se aqui aparecer um número vermelho, tens tarefas em atraso.",
     },
     {
+      alvo: "emails",
+      titulo: "E-mails",
+      texto:
+        "Escreve aqui a mensagem que vai sempre no início dos teus e-mails e guarda modelos para não escreveres o mesmo duas vezes. Os e-mails enviam-se a partir da ficha de cada lead, no separador E-mails, depois de ligares a tua conta em “A minha conta”.",
+    },
+    {
       alvo: "marcacoes",
       titulo: "Marcações",
       texto: eAdmin
@@ -135,7 +141,7 @@ function criarPassos(nome, eAdmin) {
       alvo: "conta",
       titulo: "A minha conta",
       texto:
-        "O teu nome, a tua password e a chave de recuperação, que serve para entrares se te esqueceres da password. Guarda-a bem.",
+        "O teu nome, os avisos, a ligação à tua conta de e-mail, a password e a chave de recuperação, que serve para entrares se te esqueceres da password. Guarda-a bem.",
     },
     {
       alvo: "ajuda",

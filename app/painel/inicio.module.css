@@ -148,10 +148,11 @@
   gap: 14px;
 }
 
-/* a atividade tem a mesma altura do gráfico; se for maior, faz scroll por dentro */
+/* a atividade tem a mesma altura do cartão das tarefas; se for maior, faz scroll por dentro.
+   Altura mínima: sem tarefas, o cartão ao lado é baixo e a atividade ficava cortada a meio */
 .atividade {
   position: relative;
-  min-height: 0;
+  min-height: 320px;
 }
 
 .atividade > * {
@@ -399,6 +400,10 @@
   }
 
   /* com uma só coluna, a atividade volta a ter a altura do conteúdo */
+  .atividade {
+    min-height: 0;
+  }
+
   .atividade > * {
     position: static;
   }

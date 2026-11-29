@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { cronAutorizado } from "@/lib/cronAutorizado";
 import { sincronizarTodas } from "@/lib/email/receber";
 
 // ROUTE HANDLER: POST /api/emails/receber
@@ -9,16 +9,8 @@ import { sincronizarTodas } from "@/lib/email/receber";
 
 export const maxDuration = 60; // segundos (a sincronização para sozinha aos ~50 s)
 
-function autorizado(cabecalho) {
-  const segredo = process.env.EMAIL_CRON_SEGREDO;
-  if (!segredo) return false;
-  const esperado = Buffer.from(`Bearer ${segredo}`);
-  const recebido = Buffer.from(String(cabecalho ?? ""));
-  return recebido.length === esperado.length && timingSafeEqual(recebido, esperado);
-}
-
 export async function POST(request) {
-  if (!autorizado(request.headers.get("authorization"))) {
+  if (!cronAutorizado(request.headers.get("authorization"))) {
     return new Response("Não autorizado.", { status: 401 });
   }
   try {

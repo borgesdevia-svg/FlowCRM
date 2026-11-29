@@ -214,7 +214,7 @@ export default async function PaginaRelatorios({ searchParams }) {
       </section>
 
       <p className={styles.nota}>
-        Ganhos e perdidos contam para o responsável atual de cada lead. Conversão = ganhos ÷ (ganhos + perdidos).
+        Ganhos e perdidos contam para o responsável atual de cada lead, e só enquanto o lead continuar nessa fase. Conversão = ganhos ÷ (ganhos + perdidos).
         Registos são as notas, chamadas, emails e reuniões que cada pessoa escreveu. O tempo até fechar só conta leads
         com o histórico de fases, que existe desde 13 de novembro de 2026.
       </p>

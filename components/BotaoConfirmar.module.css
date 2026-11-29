@@ -1,0 +1,48 @@
+/* confirmação em dois toques: pergunta + "Sim, apagar" / "Não" (igual aos documentos) */
+.confirmacao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px 10px;
+}
+
+.pergunta {
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+}
+
+.botoes {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.sim,
+.nao {
+  padding: 6px 10px;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 150ms, color 150ms;
+}
+
+.sim {
+  border-color: var(--cor-perigo-texto);
+  color: var(--cor-perigo-texto);
+}
+
+.sim:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .nao:hover {
+    border-color: var(--cor-texto-fraco);
+    color: var(--cor-texto);
+  }
+}

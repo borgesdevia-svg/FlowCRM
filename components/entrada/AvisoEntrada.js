@@ -8,7 +8,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { criarClienteBrowser } from "@/lib/supabase/cliente";
 import Icone from "@/components/Icone";
 import styles from "./Entrada.module.css";
@@ -34,6 +34,7 @@ function lerData(chave) {
 
 export default function AvisoEntrada({ perfilId, eAdmin }) {
   const router = useRouter();
+  const caminho = usePathname();
   const [avisos, setAvisos] = useState([]);
 
   const fechar = useCallback((chave) => setAvisos((a) => a.filter((x) => x.chave !== chave)), []);
@@ -93,9 +94,12 @@ export default function AvisoEntrada({ perfilId, eAdmin }) {
             <div className={styles.textoAviso}>
               <strong>Lead novo: {l.nome}</strong>
               <small>{texto}</small>
-              <Link href={link} onClick={() => fechar(l.chave)}>
-                {botao}
-              </Link>
+              {/* já na página do link (ex.: na Entrada), o botão não faz falta */}
+              {caminho !== link && (
+                <Link href={link} onClick={() => fechar(l.chave)}>
+                  {botao}
+                </Link>
+              )}
             </div>
             <button type="button" className={styles.fechar} onClick={() => fechar(l.chave)} aria-label="Fechar aviso">
               <Icone nome="cruz" tamanho={15} />

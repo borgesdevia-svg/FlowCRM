@@ -1,12 +1,12 @@
-# Resumo da sessão de 2026-11-27 (noite): Documentos e E-mail no CRM
+# Resumo das sessões de 2026-11-27 a 2026-11-29: Documentos, E-mail e Entrada no CRM
 
 Para continuar numa próxima conversa com o Claude: "Lê o RESUMO-SESSAO.md e continua."
 
 ## Estado
 
-- **Nada tem commit.** Está tudo na pasta, à espera de o aluno experimentar e autorizar commit + push.
-- `npm test` passa (137/137), o lint está limpo e o `npm run build` compila.
-- **Nada foi visto no browser** e **nenhum e-mail real foi enviado nem recebido** (não há nenhuma conta de e-mail ligada).
+- **Tudo com commit e push** (2026-11-29). `npm test` passa (138/138) e o `npm run build` compila.
+- **Testado no browser a 2026-11-29** com a conta admin (ver a secção "Teste no browser" no fim).
+- Há uma conta Gmail ligada (a caixa é lida de 5 em 5 min), mas **ainda nenhum e-mail real foi enviado** a partir do CRM.
 - Supabase: migrações 41, 41b, 42 e 43 **aplicadas**. Vercel: `EMAIL_CHAVE` e `EMAIL_CRON_SEGREDO` criadas (Production).
 
 ## Decisões (grilling de 2026-11-27)
@@ -80,16 +80,29 @@ Para continuar numa próxima conversa com o Claude: "Lê o RESUMO-SESSAO.md e co
 - 41/41b: a Fatura só no Pro. A 41b corrige a 41, que usava `tem_pro` e dava "permission denied".
 - 42: estado da leitura IMAP em `contas_email`, mais `pg_net`, o cron e o Vault.
 - 43: `email_modelos`.
+- 44/45/45b: Entrada e roleta ao aceitar.
+- 46: `documentos_esquecidos()` + job pg_cron `limpar-documentos` (todos os dias às 04:15 UTC → `POST /api/documentos/limpar`, mesmo segredo do cron dos e-mails).
+- 47: Relatórios — ganhos e perdidos só contam leads que continuam nessa fase.
+
+## Teste no browser (2026-11-29)
+Tudo visto com `admin@exemplo.com`, a 1440 px e a 390 px, sem erros na consola:
+- ficha do lead (4 separadores), envio de um PDF e de uma foto (PNG de 150 KB virou WebP de 49 KB), abrir e apagar (os ficheiros saem também do Storage);
+- página E-mails (modelo criado, usado na ficha e apagado), "Ver e-mails novos", A minha conta;
+- Entrada: formulário público enviado sem sessão → aparece na Entrada com aviso no ecrã em menos de 30 s → Aceitar (responsável + tarefa "Contactar") → lead apagado;
+- tutorial (passo novo "E-mails", 7 de 18), todas as páginas do painel e as públicas.
+- `/api/documentos/limpar`: 401 sem segredo, `{"apagados":0}` com segredo.
+
+Corrigido durante o teste:
+- **Apagar com confirmação no próprio site:** o `BotaoConfirmar` (histórico, propostas) e o "Apagar lead" usavam a janela do browser (`confirm`). Agora é em dois toques, "Sim, apagar" / "Não", como nos documentos.
+- **Visão geral:** a "Atividade recente" ficava cortada a meio quando não havia tarefas (tinha a altura do cartão ao lado). Agora tem altura mínima de 320 px.
+- **Relatórios:** contavam como perdido um lead perdido e depois reaberto (mostrava 9 perdidos com 5 na Pipeline). Migração 47.
+- **Aviso de lead novo:** o link "Abrir a Entrada" já não aparece quando se está na Entrada.
 
 ## Próximos passos
 
-1. **Experimentar no browser** (`npm run dev`):
-   - a ficha do lead (separadores, documentos, envio de um PDF e de uma foto);
-   - A minha conta (separadores);
-   - a página E-mails (mensagem do início e modelos).
-2. **Ligar uma conta Gmail** com uma password de aplicação e enviar um e-mail de teste a um lead que seja outro e-mail teu. Depois responde-lhe a partir desse e-mail e carrega em "Ver e-mails novos".
-3. **Commit e push.** Até ao próximo deploy, o cron recebe 404 de 5 em 5 minutos, o que não tem consequências.
-4. **Para depois:**
-   - pôr a página E-mails no tutorial;
-   - limpar ficheiros esquecidos no Storage quando alguém fecha a página a meio de um carregamento;
-   - subir o `MAX_EMPRESA` quando houver Supabase Pro.
+1. **Enviar um e-mail de teste** a partir da ficha de um lead que seja outro e-mail teu, responder e carregar em "Ver e-mails novos".
+2. **Fazer um pagamento de teste da Stripe** no site publicado.
+3. **Por decidir pelo aluno:**
+   - o e-mail do rodapé (`EMAIL_CONTACTO` em `components/Rodape.js`, ainda `contacto@flowcrm.pt`);
+   - o serviço do e-mail de boas-vindas e das confirmações de marcações (recomendado: Resend; precisa de um domínio próprio para enviar a qualquer pessoa).
+4. Subir o `MAX_EMPRESA` quando houver Supabase Pro.
