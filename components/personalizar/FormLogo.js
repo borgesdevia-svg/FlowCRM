@@ -55,9 +55,22 @@ export default function FormLogo({ logoAtual, nomeEmpresa }) {
         </div>
 
         <div className={styles.escolherLogo}>
-          <label className="botao botao-secundario" htmlFor="logo">
-            {logoAtual || previa ? "Escolher outra imagem" : "Escolher imagem"}
-          </label>
+          {/* botão de escolher e "Remover" na mesma linha (antes o Remover ficava solto por baixo) */}
+          <span className={styles.botoesLogo}>
+            <label className="botao botao-secundario" htmlFor="logo">
+              {logoAtual || previa ? "Escolher outra imagem" : "Escolher imagem"}
+            </label>
+            {logoAtual && (
+              <button
+                type="button"
+                className={styles.botaoRemover}
+                disabled={aRemover || pendente}
+                onClick={() => iniciarRemover(() => removerLogo())}
+              >
+                {aRemover ? "A remover…" : "Remover"}
+              </button>
+            )}
+          </span>
           <input
             id="logo"
             name="logo"
@@ -74,18 +87,6 @@ export default function FormLogo({ logoAtual, nomeEmpresa }) {
       {erro && <p className="alerta alerta-erro" role="alert">{erro}</p>}
       {estado.sucesso && !previa && <p className="alerta alerta-sucesso" role="status">{estado.sucesso}</p>}
 
-      <div className={styles.acoesLogo}>
-        {logoAtual && (
-          <button
-            type="button"
-            className={styles.botaoRemover}
-            disabled={aRemover || pendente}
-            onClick={() => iniciarRemover(() => removerLogo())}
-          >
-            {aRemover ? "A remover…" : "Remover"}
-          </button>
-        )}
-      </div>
     </form>
   );
 }

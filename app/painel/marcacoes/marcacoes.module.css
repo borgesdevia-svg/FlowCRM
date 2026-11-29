@@ -1,6 +1,4 @@
 .pagina {
-  max-width: 920px;
-  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 28px;
@@ -22,6 +20,25 @@
 .pagina h2 {
   font-size: 1.3rem;
   margin-bottom: 12px;
+}
+
+/* ---------- duas colunas (admin, ecrã largo): horário | próximas marcações ---------- */
+.colunas {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+@media (min-width: 1200px) {
+  .colunas {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .colunas > .agenda {
+    order: 2;
+  }
 }
 
 /* ---------- link público ---------- */
@@ -76,6 +93,13 @@
 }
 
 /* ---------- agenda ---------- */
+.cartaoAgenda {
+  padding: 4px 20px;
+  border: 1px solid var(--cor-contorno);
+  border-radius: 8px;
+  background: var(--cor-cartao);
+}
+
 .vazio {
   padding: 18px 0;
   color: var(--cor-texto-fraco);

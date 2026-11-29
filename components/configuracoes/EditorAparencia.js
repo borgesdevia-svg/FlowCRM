@@ -1,7 +1,9 @@
 "use client";
 // Editor da página Configurações (só o administrador):
-//   - aspeto claro ou escuro e gráfico do Início;
-//   - nome e ordem de cada item do menu lateral.
+//   - aspeto claro ou escuro e gráfico do Início (lado a lado);
+//   - nome e ordem de cada item do menu lateral (Vendas e Empresa em 2 colunas).
+// A lista do menu já mostra os nomes e a ordem; o menu real à esquerda muda ao guardar
+// (deixou de haver uma pré-visualização à parte, que repetia o menu, 2026-11-29).
 // Enquanto se mexe, o painel inteiro muda logo de aspeto (pré-visualização ao vivo:
 // um <style> com as cores do rascunho por cima das guardadas). Só grava ao carregar
 // em "Guardar" (Server Action guardarAparencia); "Descartar" ou sair da página repõe o aspeto guardado.
@@ -57,7 +59,10 @@ export default function EditorAparencia({ inicial }) {
   // ---------- menu ----------
   function mudarMenu(seccao, funcao) {
     setMensagem(null);
-    setDados((d) => ({ ...d, menu: { ...d.menu, [seccao]: funcao(d.menu[seccao]) } }));
+    setDados((d) => ({
+      ...d,
+      menu: { ...d.menu, [seccao]: funcao(d.menu[seccao]) },
+    }));
   }
 
   function renomear(seccao, id, nome) {
@@ -109,89 +114,91 @@ export default function EditorAparencia({ inicial }) {
       <style>{cssAparencia(paraGuardar)}</style>
 
       <div className={styles.colunaOpcoes}>
-        {/* ---------- aspeto: claro ou escuro ---------- */}
-        <section className={styles.seccao} aria-labelledby="titulo-modelo">
-          <header className={styles.cabecaSeccao}>
-            <h2 id="titulo-modelo">Aspeto</h2>
-            <p className={styles.explicacao}>
-              Claro ou escuro, para toda a equipa. Vês a mudança logo, antes de guardar.
-            </p>
-          </header>
-          <div className={styles.grelhaModelos} role="radiogroup" aria-labelledby="titulo-modelo">
-            {MODOS.map((modo) => {
-              const ativo = dados.modo === modo.chave;
-              const a = MODELOS[0][modo.chave].amostra;
-              return (
-                <div key={modo.chave} className={ativo ? styles.modeloAtivo : styles.modelo}>
-                  <label className={styles.escolherModelo}>
-                    <input
-                      type="radio"
-                      name="modo"
-                      value={modo.chave}
-                      checked={ativo}
-                      onChange={() => mudar({ modo: modo.chave })}
-                      className="so-leitores"
-                    />
-                    {/* miniatura do painel com as cores deste modo */}
-                    <span className={styles.miniatura} style={{ background: a.fundo }} aria-hidden="true">
-                      <span className={styles.miniLateral} style={{ background: a.lateral }}>
-                        <span style={{ background: a.destaqueLateral }} />
-                        <span style={{ background: a.fraco }} />
-                        <span style={{ background: a.fraco }} />
-                        <span style={{ background: a.fraco }} />
-                      </span>
-                      <span className={styles.miniConteudo}>
-                        <span className={styles.miniTitulo} style={{ background: a.texto }} />
-                        <span className={styles.miniCartoes}>
-                          <span style={{ background: a.cartao }}>
-                            <i style={{ background: a.destaque }} />
-                          </span>
-                          <span style={{ background: a.cartao }}>
-                            <i style={{ background: a.fraco }} />
-                          </span>
+        <div className={styles.linhaDupla}>
+          {/* ---------- aspeto: claro ou escuro ---------- */}
+          <section className={styles.seccao} aria-labelledby="titulo-modelo">
+            <header className={styles.cabecaSeccao}>
+              <h2 id="titulo-modelo">Aspeto</h2>
+              <p className={styles.explicacao}>
+                Claro ou escuro, para toda a equipa. Vês a mudança logo, antes de guardar.
+              </p>
+            </header>
+            <div className={styles.grelhaModelos} role="radiogroup" aria-labelledby="titulo-modelo">
+              {MODOS.map((modo) => {
+                const ativo = dados.modo === modo.chave;
+                const a = MODELOS[0][modo.chave].amostra;
+                return (
+                  <div key={modo.chave} className={ativo ? styles.modeloAtivo : styles.modelo}>
+                    <label className={styles.escolherModelo}>
+                      <input
+                        type="radio"
+                        name="modo"
+                        value={modo.chave}
+                        checked={ativo}
+                        onChange={() => mudar({ modo: modo.chave })}
+                        className="so-leitores"
+                      />
+                      {/* miniatura do painel com as cores deste modo */}
+                      <span className={styles.miniatura} style={{ background: a.fundo }} aria-hidden="true">
+                        <span className={styles.miniLateral} style={{ background: a.lateral }}>
+                          <span style={{ background: a.destaqueLateral }} />
+                          <span style={{ background: a.fraco }} />
+                          <span style={{ background: a.fraco }} />
+                          <span style={{ background: a.fraco }} />
                         </span>
-                        <span className={styles.miniBotao} style={{ background: a.destaque }} />
+                        <span className={styles.miniConteudo}>
+                          <span className={styles.miniTitulo} style={{ background: a.texto }} />
+                          <span className={styles.miniCartoes}>
+                            <span style={{ background: a.cartao }}>
+                              <i style={{ background: a.destaque }} />
+                            </span>
+                            <span style={{ background: a.cartao }}>
+                              <i style={{ background: a.fraco }} />
+                            </span>
+                          </span>
+                          <span className={styles.miniBotao} style={{ background: a.destaque }} />
+                        </span>
                       </span>
-                    </span>
-                    <span className={styles.nomeModelo}>
-                      <strong>
-                        <Icone nome={modo.icone} tamanho={15} /> {modo.nome}
-                        {modo.chave === PADRAO.modo && <small className={styles.etiqueta}>Padrão</small>}
-                      </strong>
-                    </span>
-                  </label>
-                </div>
-              );
-            })}
-          </div>
-        </section>
+                      <span className={styles.nomeModelo}>
+                        <strong>
+                          <Icone nome={modo.icone} tamanho={15} /> {modo.nome}
+                          {modo.chave === PADRAO.modo && <small className={styles.etiqueta}>Padrão</small>}
+                        </strong>
+                      </span>
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
 
-        {/* ---------- gráfico do Início ---------- */}
-        <section className={styles.seccao} aria-labelledby="titulo-grafico">
-          <header className={styles.cabecaSeccao}>
-            <h2 id="titulo-grafico">Gráfico no Início</h2>
-            <p className={styles.explicacao}>Como aparece o gráfico de leads novos por semana.</p>
-          </header>
-          <div className={styles.graficos} role="radiogroup" aria-labelledby="titulo-grafico">
-            {GRAFICOS.map((g) => (
-              <label key={g.chave} className={dados.grafico === g.chave ? styles.graficoAtivo : styles.grafico}>
-                <input
-                  type="radio"
-                  name="grafico"
-                  value={g.chave}
-                  checked={dados.grafico === g.chave}
-                  onChange={() => mudar({ grafico: g.chave })}
-                  className="so-leitores"
-                />
-                <MiniGrafico tipo={g.chave} />
-                <span className={styles.nomeModelo}>
-                  <strong>{g.nome}</strong>
-                  <small>{g.descricao}</small>
-                </span>
-              </label>
-            ))}
-          </div>
-        </section>
+          {/* ---------- gráfico do Início ---------- */}
+          <section className={styles.seccao} aria-labelledby="titulo-grafico">
+            <header className={styles.cabecaSeccao}>
+              <h2 id="titulo-grafico">Gráfico no Início</h2>
+              <p className={styles.explicacao}>Como aparece o gráfico de leads novos por semana.</p>
+            </header>
+            <div className={styles.graficos} role="radiogroup" aria-labelledby="titulo-grafico">
+              {GRAFICOS.map((g) => (
+                <label key={g.chave} className={dados.grafico === g.chave ? styles.graficoAtivo : styles.grafico}>
+                  <input
+                    type="radio"
+                    name="grafico"
+                    value={g.chave}
+                    checked={dados.grafico === g.chave}
+                    onChange={() => mudar({ grafico: g.chave })}
+                    className="so-leitores"
+                  />
+                  <MiniGrafico tipo={g.chave} />
+                  <span className={styles.nomeModelo}>
+                    <strong>{g.nome}</strong>
+                    <small>{g.descricao}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </section>
+        </div>
 
         {/* ---------- menu lateral ---------- */}
         <section className={styles.seccao} aria-labelledby="titulo-menu">
@@ -199,7 +206,8 @@ export default function EditorAparencia({ inicial }) {
             <div>
               <h2 id="titulo-menu">Menu lateral</h2>
               <p className={styles.explicacao}>
-                Dá a cada página o nome que a tua equipa usa e põe-nas pela ordem que preferes. Os links não mudam.
+                Dá a cada página o nome que a tua equipa usa e põe-nas pela ordem que preferes. Os comerciais só veem os
+                itens que não dizem “só administradores”.
               </p>
             </div>
             <button type="button" className={styles.botaoTexto} onClick={reporMenu}>
@@ -207,64 +215,66 @@ export default function EditorAparencia({ inicial }) {
             </button>
           </header>
 
-          {SECCOES_MENU.map(({ chave, titulo }) => (
-            <div key={chave} className={styles.grupoMenu}>
-              <p className={styles.tituloGrupo}>{titulo}</p>
-              <ol className={styles.listaMenu}>
-                {dados.menu[chave].map((item, i) => {
-                  const original = base(chave, item.id);
-                  return (
-                    <li key={item.id} className={styles.itemMenu}>
-                      <span className={styles.iconeItem} aria-hidden="true">
-                        <Icone nome={original.icone} tamanho={18} />
-                      </span>
-                      <input
-                        type="text"
-                        value={item.nome}
-                        maxLength={MAX_NOME_MENU}
-                        placeholder={original.nome}
-                        aria-label={`Nome no menu de "${original.nome}"`}
-                        onChange={(e) => renomear(chave, item.id, e.target.value)}
-                        className={styles.campoNome}
-                      />
-                      {original.admin && <span className={styles.soAdmin}>só administradores</span>}
-                      {item.nome.trim() !== original.nome && (
-                        <button
-                          type="button"
-                          className={styles.botaoIcone}
-                          onClick={() => renomear(chave, item.id, original.nome)}
-                          title={`Voltar a "${original.nome}"`}
-                          aria-label={`Voltar ao nome "${original.nome}"`}
-                        >
-                          <Icone nome="cruz" tamanho={15} />
-                        </button>
-                      )}
-                      <span className={styles.setas}>
-                        <button
-                          type="button"
-                          className={styles.botaoIcone}
-                          onClick={() => mover(chave, i, -1)}
-                          disabled={i === 0}
-                          aria-label={`Subir "${item.nome || original.nome}"`}
-                        >
-                          <Icone nome="cima" tamanho={16} />
-                        </button>
-                        <button
-                          type="button"
-                          className={styles.botaoIcone}
-                          onClick={() => mover(chave, i, 1)}
-                          disabled={i === dados.menu[chave].length - 1}
-                          aria-label={`Descer "${item.nome || original.nome}"`}
-                        >
-                          <Icone nome="baixo" tamanho={16} />
-                        </button>
-                      </span>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          ))}
+          <div className={styles.gruposMenu}>
+            {SECCOES_MENU.map(({ chave, titulo }) => (
+              <div key={chave} className={styles.grupoMenu}>
+                <p className={styles.tituloGrupo}>{titulo}</p>
+                <ol className={styles.listaMenu}>
+                  {dados.menu[chave].map((item, i) => {
+                    const original = base(chave, item.id);
+                    return (
+                      <li key={item.id} className={styles.itemMenu}>
+                        <span className={styles.iconeItem} aria-hidden="true">
+                          <Icone nome={original.icone} tamanho={16} />
+                        </span>
+                        <input
+                          type="text"
+                          value={item.nome}
+                          maxLength={MAX_NOME_MENU}
+                          placeholder={original.nome}
+                          aria-label={`Nome no menu de "${original.nome}"`}
+                          onChange={(e) => renomear(chave, item.id, e.target.value)}
+                          className={styles.campoNome}
+                        />
+                        {original.admin && <span className={styles.soAdmin}>só administradores</span>}
+                        {item.nome.trim() !== original.nome && (
+                          <button
+                            type="button"
+                            className={styles.botaoIcone}
+                            onClick={() => renomear(chave, item.id, original.nome)}
+                            title={`Voltar a "${original.nome}"`}
+                            aria-label={`Voltar ao nome "${original.nome}"`}
+                          >
+                            <Icone nome="cruz" tamanho={15} />
+                          </button>
+                        )}
+                        <span className={styles.setas}>
+                          <button
+                            type="button"
+                            className={styles.botaoIcone}
+                            onClick={() => mover(chave, i, -1)}
+                            disabled={i === 0}
+                            aria-label={`Subir "${item.nome || original.nome}"`}
+                          >
+                            <Icone nome="cima" tamanho={16} />
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.botaoIcone}
+                            onClick={() => mover(chave, i, 1)}
+                            disabled={i === dados.menu[chave].length - 1}
+                            aria-label={`Descer "${item.nome || original.nome}"`}
+                          >
+                            <Icone nome="baixo" tamanho={16} />
+                          </button>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* ---------- guardar ---------- */}
@@ -282,34 +292,18 @@ export default function EditorAparencia({ inicial }) {
                 Descartar
               </button>
             )}
-            <button type="button" className="botao" onClick={guardar} disabled={!alterado || aGuardar} aria-busy={aGuardar}>
+            <button
+              type="button"
+              className="botao"
+              onClick={guardar}
+              disabled={!alterado || aGuardar}
+              aria-busy={aGuardar}
+            >
               {aGuardar ? "A guardar…" : "Guardar"}
             </button>
           </span>
         </div>
       </div>
-
-      {/* ================= pré-visualização do menu ================= */}
-      <aside className={styles.previa} aria-label="Pré-visualização do menu">
-        <p className={styles.tituloPrevia}>Como fica o menu</p>
-        <div className={`painel-lateral ${styles.moldura}`}>
-          {SECCOES_MENU.map(({ chave, titulo }) => (
-            <div key={chave} className={styles.previaSeccao}>
-              <p className={styles.previaTitulo}>{titulo}</p>
-              {dados.menu[chave].map((item, i) => {
-                const original = base(chave, item.id);
-                return (
-                  <span key={item.id} className={chave === "principal" && i === 0 ? styles.previaAtivo : styles.previaItem}>
-                    <Icone nome={original.icone} tamanho={17} />
-                    {item.nome.trim() || original.nome}
-                  </span>
-                );
-              })}
-            </div>
-          ))}
-        </div>
-        <p className={styles.nota}>Os comerciais só veem os itens que não dizem “só administradores”.</p>
-      </aside>
     </div>
   );
 }

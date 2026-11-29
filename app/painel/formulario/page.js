@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { obterSessao } from "@/lib/sessao";
 import EditorFormulario from "@/components/personalizar/EditorFormulario";
-import Icone from "@/components/Icone";
+import LinkFormulario from "@/components/painel/LinkFormulario";
 import styles from "./personalizar.module.css";
 
 // Rota /painel/formulario — o administrador muda o formulário público da empresa:
@@ -42,9 +41,9 @@ export default async function PaginaPersonalizar() {
             novo.
           </p>
         </div>
-        <Link href={`/f/${empresa.slug}`} target="_blank" className="botao botao-secundario">
-          Abrir formulário <Icone nome="externo" tamanho={14} />
-        </Link>
+        {/* o link para partilhar, com a escolha do sítio (?de=instagram); abre num separador novo.
+            Antes estava na Visão geral: é aqui que o admin trata do formulário */}
+        <LinkFormulario slug={empresa.slug} classeBotao="botao botao-secundario" emLinha />
       </header>
 
       <EditorFormulario

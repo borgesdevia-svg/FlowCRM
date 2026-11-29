@@ -357,17 +357,11 @@ export default async function PaginaPainel() {
           <h1>
             {saudacao}, {primeiroNome}
           </h1>
-          <p className={styles.subtitulo}>Este é o resumo do CRM da {empresa.nome} para hoje.</p>
-          <div className={styles.comprimidos}>
-            <span>
-              <Icone nome="calendario" tamanho={15} />
-              {new Intl.DateTimeFormat("pt-PT", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Lisbon" }).format(new Date())}
-            </span>
-            <span>
-              <Icone nome="utilizadores" tamanho={15} />
-              {eAdmin ? "Toda a empresa" : "Os meus leads"}
-            </span>
-          </div>
+          <p className={styles.subtitulo}>
+            {new Intl.DateTimeFormat("pt-PT", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/Lisbon" }).format(new Date())}
+            {" · "}
+            {eAdmin ? `resumo de toda a ${empresa.nome}` : "os teus leads e tarefas"}
+          </p>
         </div>
         <div className={styles.acoes}>
           {/* <a> normal (não <Link>) porque descarrega um ficheiro, não abre uma página */}
@@ -375,9 +369,7 @@ export default async function PaginaPainel() {
           <a href="/painel/clientes/exportar" className="botao botao-secundario">
             <Icone nome="folha" tamanho={16} /> Exportar
           </a>
-          <Link href="/painel/clientes/novo" className="botao">
-            <Icone nome="mais" tamanho={16} /> Novo lead
-          </Link>
+          {/* o "Novo lead" está sempre na barra do topo: aqui não se repete */}
         </div>
       </header>
 
@@ -487,7 +479,7 @@ export default async function PaginaPainel() {
         />
       )}
 
-      {/* gráfico grande à esquerda + origem dos leads à direita (como "Sales Overview" e "Lead Source") */}
+      {/* gráfico grande à esquerda + atividade recente à direita */}
       {!semDados && (
         <section className={styles.linhaPrincipal}>
           <article className={styles.bloco}>
@@ -511,36 +503,15 @@ export default async function PaginaPainel() {
             </div>
           </article>
 
-          <article className={styles.bloco}>
-            <h2 className={styles.tituloIcone}>
-              <Icone nome="origem" tamanho={18} /> Origem dos leads
-            </h2>
-            <div>
-              <p className={styles.numeroGrande}>{totalClientes}</p>
-              <p className={styles.subtitulo}>Leads no total</p>
-            </div>
-            <div className={styles.separador}>
-              <h3>De onde vêm</h3>
-              <p className={styles.subtitulo}>Como cada lead chegou ao CRM.</p>
-            </div>
-            <ul className={styles.origens}>
-              {origens.map((o) => (
-                <li key={o.nome}>
-                  <i style={{ background: o.cor }}></i>
-                  <span>{o.nome}</span>
-                  <strong>{o.n}</strong>
-                  <span className={styles.barraOrigem} aria-hidden="true">
-                    <span style={{ width: `${totalClientes ? (o.n / totalClientes) * 100 : 0}%`, background: o.cor }}></span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </article>
+          {/* a atividade fica ao lado do gráfico, com a altura dele (scroll por dentro) */}
+          <div className={styles.atividade}>
+            <AtividadeRecente eventos={eventos} />
+          </div>
         </section>
       )}
 
-      {/* as minhas tarefas + atividade recente ao lado */}
-      <section className={styles.linhaPrincipal}>
+      {/* as minhas tarefas + origem dos leads ao lado */}
+      <section className={semDados ? undefined : styles.linhaPrincipal}>
       <article className={styles.bloco}>
         <header className={styles.topoBloco}>
           <div>
@@ -570,17 +541,41 @@ export default async function PaginaPainel() {
           mensagemVazia="Não tens tarefas por fazer. Cria tarefas na página Tarefas ou na ficha de cada lead."
         />
       </article>
-      <div className={styles.atividade}>
-        <AtividadeRecente eventos={eventos} />
-      </div>
+      {/* origem dos leads ao lado das tarefas (dois cartões curtos) */}
+      {!semDados && (
+          <article className={styles.bloco}>
+              {/* igual ao cartão do gráfico: título e explicação à esquerda, total à direita */}
+              <header className={styles.topoBloco}>
+                <div>
+                  <h2 className={styles.tituloIcone}>
+                    <Icone nome="origem" tamanho={18} /> Origem dos leads
+                  </h2>
+                  <p className={styles.subtitulo}>Como cada lead chegou ao CRM.</p>
+                </div>
+                <p className={styles.numeroGrande}>{totalClientes}</p>
+              </header>
+              <ul className={styles.origens}>
+                {origens.map((o) => (
+                  <li key={o.nome}>
+                    <i style={{ background: o.cor }}></i>
+                    <span>{o.nome}</span>
+                    <strong>{o.n}</strong>
+                    <span className={styles.barraOrigem} aria-hidden="true">
+                      <span style={{ width: `${totalClientes ? (o.n / totalClientes) * 100 : 0}%`, background: o.cor }}></span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </article>
+      )}
       </section>
 
-      {/* dois gráficos lado a lado */}
+      {/* pipeline por fase (donut com o número e o valor de cada fase) + resultados */}
       {!semDados && (
-        <section className={styles.grelha}>
+        <section className={styles.linhaFases}>
           <article className={styles.bloco}>
             <header className={styles.topoBloco}>
-              <h2>Leads por estado</h2>
+              <h2>Pipeline por fase</h2>
               <Link href="/painel/pipeline" className={styles.verTudo}>
                 Ver pipeline
               </Link>
@@ -607,12 +602,14 @@ export default async function PaginaPainel() {
                     <small>leads</small>
                   </span>
                 </div>
+                {/* cada fase: nome, nº de leads e valor previsto (antes era um 2.º gráfico à parte) */}
                 <ul className={styles.legenda}>
-                  {ESTADOS.map((e) => (
+                  {ESTADOS.map((e, i) => (
                     <li key={e.chave}>
                       <i style={{ background: e.cor }}></i>
                       {e.texto}
                       <strong>{contagem[e.chave] ?? 0}</strong>
+                      <span className={styles.valorFase}>{valorPorFase[i] ? formatarEuros(valorPorFase[i]) : "—"}</span>
                     </li>
                   ))}
                 </ul>
@@ -620,101 +617,76 @@ export default async function PaginaPainel() {
             )}
           </article>
 
-          <article className={styles.bloco}>
+          <article className={styles.bloco} aria-label="Resultados">
             <header className={styles.topoBloco}>
-              <h2>Valor por fase</h2>
+              <h2>Resultados</h2>
+              {eAdmin && (
+                <Link href="/painel/relatorios" className={styles.verTudo}>
+                  Ver relatórios
+                </Link>
+              )}
             </header>
-            {/* sem valores previstos, o gráfico seria só um eixo vazio "0 € – 1 €" */}
-            {valorPorFase.every((v) => !v) ? (
-              <p className={styles.subtitulo}>
-                {totalClientes === 0 ? "Ainda não há leads." : "Ainda não há valores previstos nos leads."}
-              </p>
-            ) : (
-              <div className={styles.areaGrafico}>
-                <Grafico
-                  tipo="bar"
-                  etiquetas={ESTADOS.map((e) => e.texto)}
-                  valores={valorPorFase}
-                  cores={ESTADOS.map((e) => e.cor)}
-                  formato="euros"
-                />
+            <div className={styles.doisNumeros}>
+              <div>
+                <p className={styles.rotulo}>Taxa de fecho</p>
+                {fecho === null ? (
+                  <p className={styles.subtitulo}>Ainda nenhum lead passou a Ativo ou Perdido.</p>
+                ) : (
+                  <>
+                    <p className={styles.numeroGrande}>{fecho}%</p>
+                    {/* barra: verde = ganhos, o resto = perdidos */}
+                    <div className={styles.barraFecho} aria-hidden="true">
+                      <span style={{ width: `${fecho}%` }}></span>
+                    </div>
+                    <p className={styles.subtitulo}>
+                      {contagem.ativo ?? 0} ganhos · {contagem.perdido ?? 0} perdidos
+                    </p>
+                  </>
+                )}
+              </div>
+              <div>
+                <p className={styles.rotulo}>Tempo até fechar</p>
+                {tempoFecho === null ? (
+                  <p className={styles.subtitulo}>Aparece quando o primeiro lead passar a Ativo.</p>
+                ) : (
+                  <>
+                    <p className={styles.numeroGrande}>{textoDias(tempoFecho.media)}</p>
+                    <p className={styles.subtitulo}>
+                      em média · {tempoFecho.n} {tempoFecho.n === 1 ? "negócio" : "negócios"}
+                    </p>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {ganhosEquipa && (
+              <div className={styles.separador}>
+                <p className={styles.rotulo}>Ganhos por membro</p>
+                <ul className={styles.ranking}>
+                  {ganhosEquipa.map((m) => (
+                    <li key={m.id}>
+                      <Link href={`/painel/equipa/${m.id}`}>{m.nome}</Link>
+                      <strong>{m.n}</strong>
+                      <span className={styles.barraRanking} aria-hidden="true">
+                        <span style={{ width: `${(m.n / maisGanhos) * 100}%` }}></span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
           </article>
         </section>
       )}
 
-      {/* resultados: taxa de fecho, tempo até fechar e (admin) ganhos por membro */}
-      {!semDados && (
-        <section className={eAdmin ? styles.grelhaTres : styles.grelha} aria-label="Resultados">
-          <article className={styles.bloco}>
-            <header>
-              <h2>Taxa de fecho</h2>
-              <p className={styles.subtitulo}>Dos negócios decididos, quantos foram ganhos</p>
-            </header>
-            {fecho === null ? (
-              <p className={styles.subtitulo}>Ainda nenhum lead passou a Ativo ou Perdido.</p>
-            ) : (
-              <>
-                <p className={styles.numeroGrande}>{fecho}%</p>
-                {/* barra: verde = ganhos, o resto = perdidos */}
-                <div className={styles.barraFecho} aria-hidden="true">
-                  <span style={{ width: `${fecho}%` }}></span>
-                </div>
-                <p className={styles.subtitulo}>
-                  {contagem.ativo ?? 0} ganhos · {contagem.perdido ?? 0} perdidos
-                </p>
-              </>
-            )}
-          </article>
-
-          <article className={styles.bloco}>
-            <header>
-              <h2>Tempo até fechar</h2>
-              <p className={styles.subtitulo}>Desde que o lead entra até passar a Ativo</p>
-            </header>
-            {tempoFecho === null ? (
-              <p className={styles.subtitulo}>Aparece quando o primeiro lead passar a Ativo na pipeline.</p>
-            ) : (
-              <>
-                <p className={styles.numeroGrande}>{textoDias(tempoFecho.media)}</p>
-                <p className={styles.subtitulo}>
-                  Em média · metade fecha em {textoDias(tempoFecho.mediana)} ou menos · {tempoFecho.n}{" "}
-                  {tempoFecho.n === 1 ? "negócio" : "negócios"}
-                </p>
-              </>
-            )}
-          </article>
-
-          {ganhosEquipa && (
-            <article className={styles.bloco}>
-              <header className={styles.topoBloco}>
-                <h2>Ganhos por membro</h2>
-                <Link href="/painel/equipa" className={styles.verTudo}>
-                  Ver equipa
-                </Link>
-              </header>
-              <ul className={styles.ranking}>
-                {ganhosEquipa.map((m) => (
-                  <li key={m.id}>
-                    <Link href={`/painel/equipa/${m.id}`}>{m.nome}</Link>
-                    <strong>{m.n}</strong>
-                    <span className={styles.barraRanking} aria-hidden="true">
-                      <span style={{ width: `${(m.n / maisGanhos) * 100}%` }}></span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </article>
-          )}
-        </section>
-      )}
-
       {/* formulário público (+ primeiros passos, enquanto não estiverem todos feitos) */}
-      <section className={mostrarPassos ? styles.grelha : undefined}>
+      {/* (o admin partilha o link na página Formulário; aqui fica só para o comercial) */}
+      {(!eAdmin || mostrarPassos) && (
+      <section className={!eAdmin && mostrarPassos ? styles.grelha : undefined}>
+        {!eAdmin && (
         <article className={`${styles.bloco} ${styles.blocoFormulario}`}>
           <div>
-            <h2>{eAdmin ? "O teu formulário público" : `Formulário da ${empresa.nome}`}</h2>
+            <h2>Formulário da {empresa.nome}</h2>
             <p className={styles.subtitulo}>
               Partilha este link no site, nas redes sociais ou por email. Quem o preencher entra como lead
               &quot;Novo&quot;. Escolhe onde o vais pôr para saberes de onde vêm os leads.
@@ -723,6 +695,7 @@ export default async function PaginaPainel() {
           {/* o link, com a escolha do sítio onde vai ser partilhado (?de=instagram) */}
           <LinkFormulario slug={empresa.slug} classeBotao={`botao botao-secundario ${styles.botaoPequeno}`} />
         </article>
+        )}
 
         {mostrarPassos && (
           <article className={styles.bloco}>
@@ -744,6 +717,7 @@ export default async function PaginaPainel() {
           </article>
         )}
       </section>
+      )}
     </div>
   );
 }

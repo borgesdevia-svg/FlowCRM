@@ -2,8 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 24px;
-  max-width: 1040px;
-  margin-inline: auto;
+  max-width: 1040px; /* alinhada à esquerda, como as outras páginas do painel */
 }
 
 .cabecalho h1 {
@@ -176,35 +175,34 @@
   color: var(--cor-destaque);
 }
 
-.itens .naoTem {
-  color: var(--cor-texto-fraco);
+/* "Tudo do Essencial, mais:" por cima da lista do Pro */
+.tudoMais {
+  margin-top: 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--cor-contorno);
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
 }
 
-.itens .naoTem svg {
-  color: var(--cor-texto-fraco);
-  opacity: 0.6;
+.itensPro {
+  margin-top: 0;
+  padding-top: 10px;
+  border-top: none;
 }
 
-/* ---------- mudar de plano ---------- */
+/* ---------- como se paga (uma linha por baixo dos planos) ---------- */
 .mudar {
   display: flex;
-  gap: 16px;
-  padding: 16px 18px;
-  border-radius: 7px;
-  border: 1px dashed var(--cor-contorno);
+  align-items: flex-start;
+  gap: 10px;
   color: var(--cor-texto-suave);
+  font-size: 0.88rem;
 }
 
 .mudar > svg {
   flex-shrink: 0;
+  margin-top: 2px;
   color: var(--cor-destaque);
-}
-
-.mudar h2 {
-  margin-bottom: 4px;
-  color: var(--cor-texto);
-  font-size: 1.05rem;
-  font-weight: 600;
 }
 
 /* ---------- o que muda ao passar ao Essencial ---------- */
@@ -212,15 +210,15 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 14px;
+  padding: 12px 14px;
   border-radius: 7px;
   border: 1px solid var(--cor-contorno);
   background: var(--cor-cartao);
 }
 
-.perguntas h2 {
-  font-size: 1.1rem;
+.perguntas summary {
   font-weight: 600;
+  cursor: pointer;
 }
 
 .perguntas p {
@@ -363,7 +361,6 @@
 }
 
 .notaTeste {
-  margin-top: 8px;
   color: var(--cor-texto-fraco);
   font-size: 0.86rem;
 }

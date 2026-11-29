@@ -127,6 +127,11 @@ export function FormContaEmail({ conta, nomePessoa }) {
   }));
   const [email, setEmail] = useState(v.email ?? "");
   const aviso = dominioBloqueado(email);
+  // com a conta já ligada, o formulário fica fechado até carregar em "Alterar".
+  // Guarda o estado da action do momento em que se abriu: quando chega uma resposta
+  // de sucesso nova, o formulário volta a fechar (um erro mantém-no aberto).
+  const [aberto, setAberto] = useState(null); // null = fechado; senão, o estado ao abrir
+  const editar = !conta || (aberto !== null && !(estado.sucesso && estado !== aberto));
 
   function escolher(chave) {
     setAtalho(chave);
@@ -139,138 +144,161 @@ export function FormContaEmail({ conta, nomePessoa }) {
       {conta ? (
         <div style={estiloEstado}>
           <p style={{ margin: 0 }}>
-            Ligada a <strong>{conta.email}</strong>. Os e-mails aos leads saem desta conta.
+            Ligada a <strong>{conta.email}</strong>
+            <br />
+            <span style={estiloAjuda}>
+              Os e-mails aos leads saem desta conta{conta.assinatura ? ", com a tua assinatura" : ""}.
+            </span>
           </p>
-          <form action={desligarContaEmail}>
-            <BotaoDesligar />
-          </form>
+          {!editar && (
+            <span style={estiloVariaveis}>
+              <button type="button" className="botao botao-secundario" onClick={() => setAberto(estado)}>
+                Alterar
+              </button>
+              <form action={desligarContaEmail}>
+                <BotaoDesligar />
+              </form>
+            </span>
+          )}
         </div>
       ) : (
         <p style={estiloAjuda}>Ainda não ligaste a tua conta. Sem ela não dá para enviar e-mails aos leads pelo CRM.</p>
       )}
 
-      <form action={accao} style={estiloForm}>
-        <Mensagem estado={estado} />
+      {!editar && estado.sucesso && <Mensagem estado={estado} />}
 
-        <div style={estiloVariaveis} role="radiogroup" aria-label="Fornecedor do e-mail">
-          {[
-            { chave: "gmail", texto: "Gmail" },
-            { chave: "outro", texto: "Outro (e-mail da empresa)" },
-          ].map((o) => (
-            <button
-              key={o.chave}
-              type="button"
-              role="radio"
-              aria-checked={atalho === o.chave}
-              className={atalho === o.chave ? "botao" : "botao botao-secundario"}
-              style={estiloVariavel}
-              onClick={() => escolher(o.chave)}
-            >
-              {o.texto}
-            </button>
-          ))}
-        </div>
+      {editar && (
+        <form action={accao} style={estiloForm}>
+          {/* ao reabrir, não repete a mensagem da vez anterior */}
+          <Mensagem estado={estado === aberto ? {} : estado} />
 
-        {atalho === "gmail" && (
-          <p style={estiloAjuda}>
-            No Gmail usa uma password de aplicação, não a tua password normal. Liga a verificação em 2 passos e cria uma em{" "}
-            <a href={LINK_PASSWORD_APP_GMAIL} target="_blank" rel="noopener noreferrer">
-              myaccount.google.com/apppasswords
-            </a>
-            .
-          </p>
-        )}
-
-        <div style={estiloLinha}>
-          <div className="campo">
-            <label htmlFor="ce-email">Email</label>
-            <input
-              id="ce-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              maxLength={MAX.email}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              aria-invalid={Boolean(aviso)}
-              required
-            />
+          <div style={estiloVariaveis} role="radiogroup" aria-label="Fornecedor do e-mail">
+            {[
+              { chave: "gmail", texto: "Gmail" },
+              { chave: "outro", texto: "Outro (e-mail da empresa)" },
+            ].map((o) => (
+              <button
+                key={o.chave}
+                type="button"
+                role="radio"
+                aria-checked={atalho === o.chave}
+                className={atalho === o.chave ? "botao" : "botao botao-secundario"}
+                style={estiloVariavel}
+                onClick={() => escolher(o.chave)}
+              >
+                {o.texto}
+              </button>
+            ))}
           </div>
-          <div className="campo">
-            <label htmlFor="ce-nome">Nome que o lead vê</label>
-            <input id="ce-nome" name="nome_remetente" maxLength={MAX.nome} defaultValue={v.nome_remetente ?? nomePessoa ?? ""} />
-          </div>
-        </div>
-        {aviso && (
-          <p className="erro-campo" role="alert">
-            {AVISO_MICROSOFT}
-          </p>
-        )}
 
-        <div className="campo">
-          <label htmlFor="ce-password">{atalho === "gmail" ? "Password de aplicação" : "Password do e-mail"}</label>
-          <CampoPassword
-            id="ce-password"
-            name="password"
-            autoComplete="off"
-            placeholder={conta ? "Deixa vazio para manter a que está guardada" : ""}
-          />
-        </div>
+          {atalho === "gmail" && (
+            <p style={estiloAjuda}>
+              No Gmail usa uma password de aplicação, não a tua password normal. Liga a verificação em 2 passos e cria uma em{" "}
+              <a href={LINK_PASSWORD_APP_GMAIL} target="_blank" rel="noopener noreferrer">
+                myaccount.google.com/apppasswords
+              </a>
+              .
+            </p>
+          )}
 
-        {/* no Gmail os servidores ficam escondidos (já estão certos) */}
-        {atalho === "outro" ? (
-          <>
-            <div style={estiloLinhaServidor}>
-              <div className="campo">
-                <label htmlFor="ce-smtp">Servidor de envio (SMTP)</label>
-                <input id="ce-smtp" name="smtp_host" placeholder="mail.empresa.pt" value={servidores.smtp_host} onChange={mudar("smtp_host")} required />
-              </div>
-              <div className="campo">
-                <label htmlFor="ce-smtp-porta">Porta</label>
-                <input id="ce-smtp-porta" name="smtp_porta" inputMode="numeric" value={servidores.smtp_porta} onChange={mudar("smtp_porta")} required />
-              </div>
-            </div>
-            <div style={estiloLinhaServidor}>
-              <div className="campo">
-                <label htmlFor="ce-imap">Servidor de receção (IMAP)</label>
-                <input id="ce-imap" name="imap_host" placeholder="mail.empresa.pt" value={servidores.imap_host} onChange={mudar("imap_host")} required />
-              </div>
-              <div className="campo">
-                <label htmlFor="ce-imap-porta">Porta</label>
-                <input id="ce-imap-porta" name="imap_porta" inputMode="numeric" value={servidores.imap_porta} onChange={mudar("imap_porta")} required />
-              </div>
+          <div style={estiloLinha}>
+            <div className="campo">
+              <label htmlFor="ce-email">Email</label>
+              <input
+                id="ce-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                maxLength={MAX.email}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                aria-invalid={Boolean(aviso)}
+                required
+              />
             </div>
             <div className="campo">
-              <label htmlFor="ce-utilizador">Utilizador (se for diferente do email)</label>
-              <input id="ce-utilizador" name="utilizador" maxLength={MAX.utilizador} defaultValue={v.utilizador && v.utilizador !== v.email ? v.utilizador : ""} />
+              <label htmlFor="ce-nome">Nome que o lead vê</label>
+              <input id="ce-nome" name="nome_remetente" maxLength={MAX.nome} defaultValue={v.nome_remetente ?? nomePessoa ?? ""} />
             </div>
-            <p style={estiloAjuda}>Os servidores e as portas vêm nas definições do teu fornecedor de e-mail (cPanel, PTisp, Hostinger, Zoho...).</p>
-          </>
-        ) : (
-          <>
-            <input type="hidden" name="smtp_host" value={ATALHOS.gmail.smtp_host} />
-            <input type="hidden" name="smtp_porta" value={ATALHOS.gmail.smtp_porta} />
-            <input type="hidden" name="imap_host" value={ATALHOS.gmail.imap_host} />
-            <input type="hidden" name="imap_porta" value={ATALHOS.gmail.imap_porta} />
-          </>
-        )}
+          </div>
+          {aviso && (
+            <p className="erro-campo" role="alert">
+              {AVISO_MICROSOFT}
+            </p>
+          )}
 
-        <div className="campo">
-          <label htmlFor="ce-assinatura">Assinatura</label>
-          <textarea
-            id="ce-assinatura"
-            name="assinatura"
-            rows={3}
-            maxLength={MAX.assinatura}
-            placeholder={"Rui Borges\nComercial · Clínica Sol\n912 345 678"}
-            defaultValue={v.assinatura ?? ""}
-          />
-        </div>
+          <div className="campo">
+            <label htmlFor="ce-password">{atalho === "gmail" ? "Password de aplicação" : "Password do e-mail"}</label>
+            <CampoPassword
+              id="ce-password"
+              name="password"
+              autoComplete="off"
+              placeholder={conta ? "Deixa vazio para manter a que está guardada" : ""}
+            />
+          </div>
 
-        <button type="submit" className="botao" disabled={pendente || Boolean(aviso)} style={estiloBotao}>
-          {pendente ? "A testar a ligação…" : conta ? "Guardar e testar" : "Ligar conta"}
-        </button>
-      </form>
+          {/* no Gmail os servidores ficam escondidos (já estão certos) */}
+          {atalho === "outro" ? (
+            <>
+              <div style={estiloLinhaServidor}>
+                <div className="campo">
+                  <label htmlFor="ce-smtp">Servidor de envio (SMTP)</label>
+                  <input id="ce-smtp" name="smtp_host" placeholder="mail.empresa.pt" value={servidores.smtp_host} onChange={mudar("smtp_host")} required />
+                </div>
+                <div className="campo">
+                  <label htmlFor="ce-smtp-porta">Porta</label>
+                  <input id="ce-smtp-porta" name="smtp_porta" inputMode="numeric" value={servidores.smtp_porta} onChange={mudar("smtp_porta")} required />
+                </div>
+              </div>
+              <div style={estiloLinhaServidor}>
+                <div className="campo">
+                  <label htmlFor="ce-imap">Servidor de receção (IMAP)</label>
+                  <input id="ce-imap" name="imap_host" placeholder="mail.empresa.pt" value={servidores.imap_host} onChange={mudar("imap_host")} required />
+                </div>
+                <div className="campo">
+                  <label htmlFor="ce-imap-porta">Porta</label>
+                  <input id="ce-imap-porta" name="imap_porta" inputMode="numeric" value={servidores.imap_porta} onChange={mudar("imap_porta")} required />
+                </div>
+              </div>
+              <div className="campo">
+                <label htmlFor="ce-utilizador">Utilizador (se for diferente do email)</label>
+                <input id="ce-utilizador" name="utilizador" maxLength={MAX.utilizador} defaultValue={v.utilizador && v.utilizador !== v.email ? v.utilizador : ""} />
+              </div>
+              <p style={estiloAjuda}>Os servidores e as portas vêm nas definições do teu fornecedor de e-mail (cPanel, PTisp, Hostinger, Zoho...).</p>
+            </>
+          ) : (
+            <>
+              <input type="hidden" name="smtp_host" value={ATALHOS.gmail.smtp_host} />
+              <input type="hidden" name="smtp_porta" value={ATALHOS.gmail.smtp_porta} />
+              <input type="hidden" name="imap_host" value={ATALHOS.gmail.imap_host} />
+              <input type="hidden" name="imap_porta" value={ATALHOS.gmail.imap_porta} />
+            </>
+          )}
+
+          <div className="campo">
+            <label htmlFor="ce-assinatura">Assinatura</label>
+            <textarea
+              id="ce-assinatura"
+              name="assinatura"
+              rows={3}
+              maxLength={MAX.assinatura}
+              placeholder={"Rui Borges\nComercial · Clínica Sol\n912 345 678"}
+              defaultValue={v.assinatura ?? ""}
+            />
+          </div>
+
+          <span style={estiloVariaveis}>
+            <button type="submit" className="botao" disabled={pendente || Boolean(aviso)}>
+              {pendente ? "A testar a ligação…" : conta ? "Guardar e testar" : "Ligar conta"}
+            </button>
+            {conta && (
+              <button type="button" className="botao botao-secundario" onClick={() => setAberto(null)} disabled={pendente}>
+                Cancelar
+              </button>
+            )}
+          </span>
+        </form>
+      )}
     </div>
   );
 }

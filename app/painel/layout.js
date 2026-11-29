@@ -3,7 +3,6 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { obterSessao, obterAparencia } from "@/lib/sessao";
 import { COOKIE_MODO, SECCOES_MENU, comModoPessoal, cssAparencia, itensDoMenu, varianteDe } from "@/lib/aparencia";
-import { sair } from "@/lib/acoes/autenticacao";
 import { hojeEmPortugal } from "@/lib/datas";
 import { iniciais } from "@/lib/texto";
 import LinkMenu from "@/components/painel/LinkMenu";
@@ -44,7 +43,7 @@ export async function generateViewport() {
 }
 
 export default async function LayoutPainel({ children }) {
-  const { supabase, perfil, empresa, eAdmin, eDono, tutorialVisto, plano } = await obterSessao();
+  const { supabase, perfil, empresa, eAdmin, tutorialVisto, plano } = await obterSessao();
 
   // Empresa bloqueada (acabou o teste ou a assinatura sem pagar): só abre o Plano
   // (escolher e pagar, exportar os leads) e A minha conta. A base de dados também
@@ -195,8 +194,8 @@ export default async function LayoutPainel({ children }) {
           ))}
 
           {/* link para o formulário público: abre num separador novo (target="_blank") */}
-          <div className={styles.seccao}>
-            <p className={styles.tituloSeccao}>Ferramentas</p>
+          {/* ferramentas: separadas do resto por uma linha fina, sem título */}
+          <div className={`${styles.seccao} ${styles.ferramentas}`}>
             <Link href={`/f/${empresa.slug}`} target="_blank" className={styles.itemMenu} data-tutorial="formulario">
               <Icone nome="ligacao" tamanho={19} />
               <span className={styles.textoItem}>Formulário público</span>
@@ -212,23 +211,8 @@ export default async function LayoutPainel({ children }) {
           </div>
         </nav>
 
-        {/* cartão do utilizador no fundo do menu */}
-        <div className={styles.utilizador}>
-          {/* o avatar e o nome levam à página "A minha conta" */}
-          <Link href="/painel/conta" className={styles.linkConta} title="A minha conta">
-            <span className={styles.avatar}>{iniciais(perfil.nome)}</span>
-            <span className={styles.dadosUtilizador}>
-              <strong>{perfil.nome}</strong>
-              <small>{eDono ? "Dono" : eAdmin ? "Administrador" : "Comercial"}</small>
-            </span>
-          </Link>
-          {/* logout: o formulário chama a Server Action "sair" */}
-          <form action={sair}>
-            <button type="submit" className={styles.sair} title="Terminar sessão" aria-label="Terminar sessão">
-              <Icone nome="sair" tamanho={17} />
-            </button>
-          </form>
-        </div>
+        {/* sem cartão do utilizador no fundo: o avatar no canto da barra do topo e "A minha conta"
+            (com o "Terminar sessão") já fazem o mesmo, e o menu cabe inteiro num ecrã de portátil */}
       </aside>
 
       <div className={styles.coluna}>

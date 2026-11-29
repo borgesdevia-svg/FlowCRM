@@ -12,12 +12,13 @@ import styles from "./LinkFormulario.module.css";
 // os sítios onde mais se partilha o link (a lista completa está em lib/canais.js)
 const OPCOES = CANAIS.filter((c) => ["instagram", "facebook", "whatsapp", "site", "tiktok", "linkedin", "email"].includes(c.chave));
 
-export default function LinkFormulario({ slug, classeBotao = "" }) {
+// emLinha: tudo numa linha só (cabeçalho da página Formulário)
+export default function LinkFormulario({ slug, classeBotao = "", emLinha = false }) {
   const [canal, setCanal] = useState("");
   const caminho = `/f/${slug}${canal ? `?de=${canal}` : ""}`;
 
   return (
-    <div className={styles.bloco}>
+    <div className={emLinha ? `${styles.bloco} ${styles.emLinha}` : styles.bloco}>
       <label className={styles.para}>
         <span>Para partilhar em</span>
         <select value={canal} onChange={(e) => setCanal(e.target.value)}>

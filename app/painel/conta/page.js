@@ -6,7 +6,6 @@ import { iniciais } from "@/lib/texto";
 import { FormPerfil, FormPassword, FormContaEmail } from "@/components/conta/FormsConta";
 import { Separadores, Painel } from "@/components/Separadores";
 import { obterContaEmail } from "@/lib/email/conta";
-import BotaoCopiar from "@/components/painel/BotaoCopiar";
 import BlocoChave from "@/components/conta/BlocoChave";
 import InterruptorAvisos from "@/components/conta/InterruptorAvisos";
 import Icone from "@/components/Icone";
@@ -15,7 +14,7 @@ import styles from "./conta.module.css";
 // Rota /painel/conta — dados da própria pessoa (qualquer papel pode entrar).
 // Em cima: quem sou e os meus números. Depois, DOIS separadores (trocam no browser, sem scroll enorme;
 // o aluno achou feio ter um separador por cada coisa pequena, 2026-11-28):
-//   Perfil (perfil, avisos, conta de e-mail, formulário público)
+//   Perfil (perfil, avisos, conta de e-mail; o link do formulário está no menu e na página Formulário)
 //   · Segurança (password, sessões, chave de recuperação)
 // A mensagem do início e os modelos de e-mail estão na página E-mails.
 export const metadata = { title: "A minha conta · FlowCRM" };
@@ -54,9 +53,6 @@ export default async function PaginaConta({ searchParams }) {
   const utilizador = auth?.user;
 
   const papel = eDono ? "Dono" : eAdmin ? "Administrador" : "Comercial";
-  const linkFormulario = `/f/${empresa.slug}`;
-  // nome da empresa no fim de uma frase: se já acabar em "." (ex.: "Lda."), não pomos outro
-  const empresaFimFrase = empresa.nome.endsWith(".") ? empresa.nome : `${empresa.nome}.`;
 
   return (
     <div className={`entrar ${styles.pagina}`}>
@@ -137,22 +133,6 @@ export default async function PaginaConta({ searchParams }) {
                   </p>
                 </div>
                 <FormContaEmail conta={contaEmail} nomePessoa={perfil.nome} />
-              </section>
-
-              <section className={styles.cartao} aria-labelledby="t-link">
-                <div className={styles.topoCartao}>
-                  <h2 id="t-link">Formulário público</h2>
-                  <p>Quem o preencher entra como lead novo no CRM da {empresaFimFrase}</p>
-                </div>
-                <div className={styles.link}>
-                  <code>{linkFormulario}</code>
-                  <div className={styles.acoes}>
-                    <BotaoCopiar caminho={linkFormulario} className="botao botao-secundario" />
-                    <Link href={linkFormulario} target="_blank" className="botao botao-secundario">
-                      Abrir <Icone nome="externo" tamanho={14} />
-                    </Link>
-                  </div>
-                </div>
               </section>
             </div>
           </div>

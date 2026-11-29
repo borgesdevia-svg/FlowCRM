@@ -188,6 +188,12 @@
   gap: 2px;
 }
 
+.ferramentas {
+  margin-top: auto; /* ficam no fundo do menu */
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-contorno);
+}
+
 .tituloSeccao {
   padding: 0 10px 6px;
   color: var(--cor-texto-fraco);
@@ -260,28 +266,7 @@
   opacity: 0.6;
 }
 
-/* ---------- utilizador + sair (no fundo do menu) ---------- */
-.utilizador {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px;
-  border-radius: 8px;
-  border: 1px solid var(--cor-contorno);
-  background: var(--cor-cartao);
-  box-shadow: var(--sombra-cartao);
-}
-
-.linkConta {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--cor-texto);
-}
-
-.avatar,
+/* avatar da barra de topo (leva à conta) */
 .avatarTopo {
   flex-shrink: 0;
   width: 32px;
@@ -297,48 +282,6 @@
 
 .avatarTopo:hover {
   background: rgb(var(--rgb-destaque) / 0.2);
-}
-
-.dadosUtilizador {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  font-size: 0.85rem;
-  line-height: 1.3;
-}
-
-.dadosUtilizador strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: 600;
-}
-
-.dadosUtilizador small {
-  color: var(--cor-texto-fraco);
-}
-
-.linkConta:hover strong {
-  color: var(--cor-destaque);
-}
-
-.sair {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  border: none;
-  background: transparent;
-  color: var(--cor-texto-fraco);
-  cursor: pointer;
-  transition: color 0.15s, background 0.15s;
-}
-
-.sair:hover {
-  background: rgb(239 68 68 / 0.08);
-  color: var(--cor-perigo-texto);
 }
 
 /* ---------- barra de topo + conteúdo ---------- */
@@ -369,10 +312,6 @@
     padding-right: 250px;
   }
 
-  /* o avatar da barra de topo já leva à conta (onde está o "Terminar sessão") */
-  .utilizador {
-    display: none;
-  }
 
   .lateral {
     position: static;
@@ -435,16 +374,11 @@
     gap: 8px;
   }
 
-  .utilizador {
-    margin-left: auto;
-    padding: 4px;
-    border: none;
-    box-shadow: none;
-    background: transparent;
-  }
-
-  .dadosUtilizador {
-    display: none;
+  /* no telemóvel o menu é uma fila: as ferramentas seguem os outros itens, sem linha */
+  .ferramentas {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
   }
 
   .conteudo {

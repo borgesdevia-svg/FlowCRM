@@ -1,24 +1,28 @@
-/* Página Configurações: opções à esquerda, pré-visualização do menu à direita.
+/* Página Configurações: Aspeto + Gráfico numa linha, menu por baixo (Vendas | Empresa).
    Tudo usa as variáveis de cor, por isso a própria página muda de aspeto ao vivo. */
 .editor {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 280px;
-  align-items: start;
-  gap: 24px;
+  min-width: 0;
 }
 
 .colunaOpcoes {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
+}
+
+/* Aspeto e Gráfico no Início lado a lado */
+.linhaDupla {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
 }
 
 /* ---------- cartões de secção ---------- */
 .seccao {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
   padding: 16px;
   border-radius: 7px;
   border: 1px solid var(--cor-contorno);
@@ -48,8 +52,8 @@
 /* ---------- modelos de design ---------- */
 .grelhaModelos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .modelo,
@@ -109,7 +113,7 @@
 .miniatura {
   display: flex;
   gap: 7px;
-  height: 92px;
+  height: 64px;
   padding: 0 7px 0 0;
   border-radius: 6px;
   border: 1px solid rgb(127 127 127 / 0.2);
@@ -122,7 +126,7 @@
   flex-direction: column;
   gap: 5px;
   width: 28%;
-  padding: 9px 6px;
+  padding: 7px 6px;
   border-right: 1px solid rgb(127 127 127 / 0.15);
 }
 
@@ -214,8 +218,8 @@
 /* ---------- gráficos ---------- */
 .graficos {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
 }
 
 .miniGrafico {
@@ -240,11 +244,19 @@
   stroke: none;
 }
 
-/* ---------- menu ---------- */
+/* ---------- menu: Vendas | Empresa em 2 colunas, linhas compactas ---------- */
+.gruposMenu {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px 20px;
+}
+
 .grupoMenu {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
+  min-width: 0;
 }
 
 .tituloGrupo {
@@ -258,34 +270,35 @@
 .listaMenu {
   display: flex;
   flex-direction: column;
-  gap: 6px;
   list-style: none;
+  border-radius: 7px;
+  border: 1px solid var(--cor-contorno);
+  overflow: hidden;
 }
 
+/* linhas finas em vez de caixas soltas */
 .itemMenu {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 6px 6px 10px;
-  border-radius: 8px;
-  background: rgb(var(--rgb-tinta) / 0.035);
+  gap: 8px;
+  padding: 3px 4px 3px 10px;
+}
+
+.itemMenu + .itemMenu {
+  border-top: 1px solid var(--cor-contorno);
 }
 
 .iconeItem {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 6px;
-  background: rgb(var(--rgb-tinta) / 0.06);
   color: var(--cor-texto-suave);
 }
 
 .campoNome {
   flex: 1;
   min-width: 0;
-  padding: 8px 10px;
+  padding: 5px 8px;
   border-radius: 6px;
   border: 1px solid transparent;
   background: transparent;
@@ -295,8 +308,10 @@
   transition: border-color 0.2s, background 0.2s;
 }
 
-.campoNome:hover {
-  border-color: var(--cor-contorno);
+@media (hover: hover) and (pointer: fine) {
+  .campoNome:hover {
+    border-color: var(--cor-contorno);
+  }
 }
 
 .campoNome:focus {
@@ -309,7 +324,8 @@
 .soAdmin {
   flex-shrink: 0;
   color: var(--cor-texto-fraco);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  white-space: nowrap;
 }
 
 .setas {
@@ -320,10 +336,10 @@
 .botaoIcone {
   display: grid;
   place-items: center;
-  width: 32px;
-  height: 32px;
+  width: 28px;
+  height: 28px;
   border: 0;
-  border-radius: 8px;
+  border-radius: 6px;
   background: transparent;
   color: var(--cor-texto-suave);
   cursor: pointer;
@@ -396,76 +412,10 @@
   gap: 8px;
 }
 
-/* ---------- pré-visualização do menu ---------- */
-.previa {
-  position: sticky;
-  top: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.tituloPrevia,
-.nota {
-  color: var(--cor-texto-fraco);
-  font-size: 0.85rem;
-}
-
-.moldura {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  padding: 16px 12px;
-  border-radius: 7px;
-  border: 1px solid var(--cor-contorno);
-  background: var(--cor-fundo-2);
-}
-
-.previaSeccao {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.previaTitulo {
-  padding: 0 10px 6px;
-  color: var(--cor-texto-fraco);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.previaItem,
-.previaAtivo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border-radius: 6px;
-  color: var(--cor-texto-suave);
-  font-size: 0.9rem;
-  font-weight: 500;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.previaAtivo {
-  background: rgb(var(--rgb-destaque) / 0.14);
-  color: var(--cor-texto);
-}
-
-.previaAtivo svg {
-  color: var(--cor-destaque);
-}
-
-@media (max-width: 1000px) {
-  .editor {
+@media (max-width: 1100px) {
+  .linhaDupla,
+  .gruposMenu {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .previa {
-    position: static;
-    order: -1;
   }
 }
 

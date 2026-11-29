@@ -2,13 +2,13 @@
 .formLogo {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 10px;
 }
 
 .linhaLogo {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
 
 /* caixa onde se vê o logótipo: tracejado só enquanto está vazia; com imagem, a imagem aparece sozinha */
@@ -16,8 +16,8 @@
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 84px;
-  height: 84px;
+  width: 56px;
+  height: 56px;
   border-radius: 7px;
   border: 1px dashed var(--cor-contorno);
   overflow: hidden;
@@ -41,7 +41,7 @@
   height: 100%;
   background: var(--cor-destaque);
   color: var(--cor-sobre-destaque);
-  font-size: 1.6rem;
+  font-size: 1.3rem;
   font-weight: 700;
 }
 
@@ -67,11 +67,11 @@
   font-size: 0.82rem;
 }
 
-.acoesLogo {
+.botoesLogo {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
 }
 
 .botaoRemover {

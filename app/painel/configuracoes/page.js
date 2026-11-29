@@ -4,7 +4,6 @@ import { obterSessao, obterAparencia } from "@/lib/sessao";
 import EditorAparencia from "@/components/configuracoes/EditorAparencia";
 import FormLogo from "@/components/personalizar/FormLogo";
 import { COOKIE_MODO, comModoPessoal } from "@/lib/aparencia";
-import BlocoPlano from "@/components/painel/BlocoPlano";
 import styles from "../formulario/personalizar.module.css";
 
 // Rota /painel/configuracoes — o administrador escolhe o aspeto do CRM para toda a empresa:
@@ -25,7 +24,6 @@ export default async function PaginaConfiguracoes() {
           <h1>Configurações</h1>
           <p className={styles.resumo}>O aspeto do CRM para toda a equipa: logótipo, claro ou escuro, gráfico do Início e menu.</p>
         </div>
-        <BlocoPlano plano={plano} />
       </header>
 
       {/* ---------- logótipo: aparece no menu do CRM e no formulário público ---------- */}
@@ -33,9 +31,8 @@ export default async function PaginaConfiguracoes() {
         <div className={styles.textoLogo}>
           <h2 id="t-logo">Logótipo</h2>
           <p>
-            Aparece no topo do menu do CRM e no formulário público
-            {plano.pro ? "" : " (no formulário, só com o CRM Pro)"}. PNG, JPG ou WebP, até 1 MB. Fica guardado logo
-            que o escolhes.
+            No menu do CRM e no formulário público{plano.pro ? "" : " (no formulário, só com o CRM Pro)"}. PNG, JPG ou
+            WebP, até 1 MB. Guarda-se logo que o escolhes.
           </p>
         </div>
         <FormLogo logoAtual={empresa.logo_url} nomeEmpresa={empresa.nome} />

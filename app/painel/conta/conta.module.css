@@ -171,23 +171,6 @@
   background: rgb(239 68 68 / 0.2);
 }
 
-/* ---------- link do formulário público ---------- */
-.link {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.link code {
-  padding: 9px 12px;
-  border-radius: 7px;
-  border: 1px dashed rgb(var(--rgb-destaque) / 0.35);
-  background: var(--cor-superficie-verde);
-  color: var(--cor-destaque);
-  font-size: 0.9rem;
-  overflow-wrap: anywhere;
-}
-
 /* ---------- chave de recuperação (BlocoChave) ---------- */
 .chave {
   display: flex;

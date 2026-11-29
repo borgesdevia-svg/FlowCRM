@@ -5,6 +5,12 @@
   gap: 10px;
 }
 
+.emLinha {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
 .para {
   display: inline-flex;
   flex-wrap: wrap;

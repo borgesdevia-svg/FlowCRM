@@ -1,7 +1,7 @@
 /* Modo fila: uma tarefa de cada vez, num cartão largo ao centro */
+/* o cabeçalho ocupa a largura toda (como na Lista e no Calendário, para o seletor
+   Lista/Calendário/Fila não mudar de sítio); o cartão da tarefa fica alinhado à esquerda */
 .pagina {
-  max-width: 860px;
-  margin-inline: auto;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -35,6 +35,12 @@
 }
 
 /* ---------- a tarefa ---------- */
+.cartao,
+.fim {
+  width: 100%;
+  max-width: 860px;
+}
+
 .cartao {
   display: flex;
   flex-direction: column;

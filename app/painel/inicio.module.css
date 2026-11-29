@@ -285,6 +285,51 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* valor previsto da fase, numa coluna à direita do número de leads */
+.valorFase {
+  min-width: 96px;
+  text-align: right;
+  color: var(--cor-texto-fraco);
+  font-variant-numeric: tabular-nums;
+}
+
+/* pipeline por fase (mais largo) + resultados */
+.linhaFases {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* taxa de fecho e tempo até fechar, lado a lado */
+.doisNumeros {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.doisNumeros > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.doisNumeros .subtitulo {
+  margin-top: 0;
+}
+
+/* nome pequeno por cima de cada número */
+.rotulo {
+  color: var(--cor-texto-suave);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+@media (max-width: 1000px) {
+  .linhaFases {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 480px) {
   .donut {
     flex-direction: column;
@@ -509,13 +554,6 @@
   }
 }
 
-/* ---------- resultados ---------- */
-.grelhaTres {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
-}
-
 /* barra da taxa de fecho: verde = ganhos, vermelho suave = perdidos */
 .barraFecho {
   height: 8px;
@@ -575,42 +613,6 @@
   background: var(--cor-destaque);
 }
 
-@media (max-width: 1000px) {
-  .grelhaTres {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 700px) {
-  .grelhaTres {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* "comprimidos" por baixo da saudação: a data de hoje e o âmbito (empresa toda ou os meus) */
-.comprimidos {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.comprimidos span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 12px;
-  border-radius: 7px;
-  border: 1px solid var(--cor-contorno);
-  background: var(--cor-cartao);
-  color: var(--cor-texto);
-  font-size: 0.86rem;
-}
-
-.comprimidos svg {
-  color: var(--cor-texto-suave);
-}
-
 /* título de bloco com um ícone à esquerda */
 .tituloIcone {
   display: flex;
@@ -626,6 +628,10 @@
 .separador {
   padding-top: 16px;
   border-top: 1px solid var(--cor-contorno);
+}
+
+.separador > .rotulo {
+  margin-bottom: 12px;
 }
 
 .separador h3 {
@@ -798,10 +804,6 @@
 
   .linhaPrincipal,
   .grelha,
-  .grelhaTres {
-    gap: 12px;
-  }
-
   /* donut mais pequeno e com a legenda ao lado (cabe ao lado a partir de ~340px) */
   .donut {
     flex-direction: row;
@@ -846,14 +848,6 @@
     font-size: 0.86rem;
   }
 
-  .comprimidos {
-    margin-top: 10px;
-  }
-
-  .comprimidos span {
-    padding: 5px 10px;
-    font-size: 0.8rem;
-  }
 }
 
 /* ---------- marcações de hoje (faixa por cima das tarefas) ---------- */

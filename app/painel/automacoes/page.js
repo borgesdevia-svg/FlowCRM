@@ -69,44 +69,49 @@ export default async function PaginaAutomacoes() {
         />
       )}
 
-      <FormAutomacoes
-        inicial={{
-          tarefa_ligada: valores.tarefa_ligada,
-          distribuir_ligada: valores.distribuir_ligada,
-          parado_ligado: valores.parado_ligado,
-          parado_dias: valores.parado_dias,
-          roda: (roda ?? []).map((r) => r.perfil_id),
-        }}
-        equipa={(equipa ?? []).map((p) => ({ id: p.id, nome: p.nome, admin: p.papel === "admin" }))}
-      />
+      {/* ecrã largo: definições à esquerda, registo à direita (com scroll por dentro) */}
+      <div className={styles.colunas}>
+        <FormAutomacoes
+          inicial={{
+            tarefa_ligada: valores.tarefa_ligada,
+            distribuir_ligada: valores.distribuir_ligada,
+            parado_ligado: valores.parado_ligado,
+            parado_dias: valores.parado_dias,
+            roda: (roda ?? []).map((r) => r.perfil_id),
+          }}
+          equipa={(equipa ?? []).map((p) => ({ id: p.id, nome: p.nome, admin: p.papel === "admin" }))}
+        />
 
-      <section className={styles.registo} aria-labelledby="titulo-registo">
-        <h2 id="titulo-registo">Registo</h2>
-        <p className={styles.explicacao}>O que as automações fizeram, das mais recentes para as mais antigas.</p>
+        <div className={styles.colunaRegisto}>
+          <section className={styles.registo} aria-labelledby="titulo-registo">
+            <h2 id="titulo-registo">Registo</h2>
+            <p className={styles.explicacao}>O que as automações fizeram, das mais recentes para as mais antigas.</p>
 
-        {linhas.length === 0 ? (
-          <p className={styles.vazio}>Ainda nada. Quando uma automação fizer alguma coisa, aparece aqui.</p>
-        ) : (
-          <ul className={styles.lista}>
-            {linhas.map((l) => (
-              <li key={l.id} className={styles.linha}>
-                <i className={styles[`ponto_${l.tipo}`]} aria-hidden="true"></i>
-                <span className={styles.textoLinha}>
-                  {l.cliente_id ? (
-                    <Link href={`/painel/clientes/${l.cliente_id}`}>{l.texto.titulo}</Link>
-                  ) : (
-                    <strong>{l.texto.titulo}</strong>
-                  )}
-                  {l.texto.detalhe && <small>{l.texto.detalhe}</small>}
-                </span>
-                <time dateTime={l.criado_em} className={styles.quando}>
-                  {tempoRelativo(l.criado_em)}
-                </time>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+            {linhas.length === 0 ? (
+              <p className={styles.vazio}>Ainda nada. Quando uma automação fizer alguma coisa, aparece aqui.</p>
+            ) : (
+              <ul className={styles.lista}>
+                {linhas.map((l) => (
+                  <li key={l.id} className={styles.linha}>
+                    <i className={styles[`ponto_${l.tipo}`]} aria-hidden="true"></i>
+                    <span className={styles.textoLinha}>
+                      {l.cliente_id ? (
+                        <Link href={`/painel/clientes/${l.cliente_id}`}>{l.texto.titulo}</Link>
+                      ) : (
+                        <strong>{l.texto.titulo}</strong>
+                      )}
+                      {l.texto.detalhe && <small>{l.texto.detalhe}</small>}
+                    </span>
+                    <time dateTime={l.criado_em} className={styles.quando}>
+                      {tempoRelativo(l.criado_em)}
+                    </time>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

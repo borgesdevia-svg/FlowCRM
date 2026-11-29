@@ -90,55 +90,60 @@ export default async function PaginaMarcacoes() {
         </section>
       )}
 
+      {/* ecrã largo: horário à esquerda, próximas marcações à direita */}
+      <div className={eAdmin ? styles.colunas : undefined}>
       {/* ---------- próximas marcações ---------- */}
       <section className={styles.agenda} aria-labelledby="titulo-agenda">
         <h2 id="titulo-agenda">Próximas marcações</h2>
-        {error ? (
-          <p className="alerta alerta-erro">Não foi possível carregar as marcações. Atualiza a página.</p>
-        ) : porDia.length === 0 ? (
-          <p className={styles.vazio}>
-            {config.ligada
-              ? "Ainda não há marcações. Partilha o link para os clientes começarem a marcar."
-              : "Ainda não há marcações."}
-          </p>
-        ) : (
-          porDia.map(({ dia, lista }) => (
-            <div key={dia} className={styles.dia}>
-              <h3>{tituloDia(dia, hoje, amanha)}</h3>
-              <ul className={styles.lista}>
-                {lista.map((m) => {
-                  const passou = new Date(m.fim).getTime() < agora;
-                  const minha = m.clientes?.responsavel_id === perfil.id;
-                  return (
-                    <li key={m.id} className={styles.linha} data-passou={passou || undefined}>
-                      <span className={styles.hora}>
-                        {formatoHora.format(new Date(m.inicio))}
-                        <small>{formatoHora.format(new Date(m.fim))}</small>
-                      </span>
-                      <div className={styles.quem}>
-                        <Link href={`/painel/clientes/${m.cliente_id}`} className={styles.nome}>
-                          {m.clientes?.nome ?? "Lead"}
-                        </Link>
-                        <p>
-                          {m.clientes?.telefone ? (
-                            <a href={`tel:${m.clientes.telefone.replace(/[^\d+]/g, "")}`}>{m.clientes.telefone}</a>
-                          ) : null}
-                          {m.clientes?.telefone && minha ? " · " : ""}
-                          {minha ? "O teu lead" : ""}
-                        </p>
-                        {m.nota && <p className={styles.nota}>{m.nota}</p>}
-                      </div>
-                      {!passou && <BotaoCancelarMarcacao id={m.id} />}
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))
-        )}
-        {(marcacoes?.length ?? 0) === MAX_MARCACOES && (
-          <p className={styles.vazio}>Estão a aparecer as primeiras {MAX_MARCACOES} marcações.</p>
-        )}
+        {/* em cartão, como o Horário ao lado */}
+        <div className={styles.cartaoAgenda}>
+          {error ? (
+            <p className="alerta alerta-erro">Não foi possível carregar as marcações. Atualiza a página.</p>
+          ) : porDia.length === 0 ? (
+            <p className={styles.vazio}>
+              {config.ligada
+                ? "Ainda não há marcações. Partilha o link para os clientes começarem a marcar."
+                : "Ainda não há marcações."}
+            </p>
+          ) : (
+            porDia.map(({ dia, lista }) => (
+              <div key={dia} className={styles.dia}>
+                <h3>{tituloDia(dia, hoje, amanha)}</h3>
+                <ul className={styles.lista}>
+                  {lista.map((m) => {
+                    const passou = new Date(m.fim).getTime() < agora;
+                    const minha = m.clientes?.responsavel_id === perfil.id;
+                    return (
+                      <li key={m.id} className={styles.linha} data-passou={passou || undefined}>
+                        <span className={styles.hora}>
+                          {formatoHora.format(new Date(m.inicio))}
+                          <small>{formatoHora.format(new Date(m.fim))}</small>
+                        </span>
+                        <div className={styles.quem}>
+                          <Link href={`/painel/clientes/${m.cliente_id}`} className={styles.nome}>
+                            {m.clientes?.nome ?? "Lead"}
+                          </Link>
+                          <p>
+                            {m.clientes?.telefone ? (
+                              <a href={`tel:${m.clientes.telefone.replace(/[^\d+]/g, "")}`}>{m.clientes.telefone}</a>
+                            ) : null}
+                            {m.clientes?.telefone && minha ? " · " : ""}
+                            {minha ? "O teu lead" : ""}
+                          </p>
+                          {m.nota && <p className={styles.nota}>{m.nota}</p>}
+                        </div>
+                        {!passou && <BotaoCancelarMarcacao id={m.id} />}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))
+          )}
+          {(marcacoes?.length ?? 0) === MAX_MARCACOES && (
+            <p className={styles.vazio}>Estão a aparecer as primeiras {MAX_MARCACOES} marcações.</p>
+          )}
+        </div>
       </section>
 
       {/* ---------- horário (só administradores) ---------- */}
@@ -148,6 +153,7 @@ export default async function PaginaMarcacoes() {
           <FormHorario inicial={config} />
         </section>
       )}
+      </div>
     </div>
   );
 }

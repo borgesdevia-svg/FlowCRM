@@ -299,60 +299,49 @@ export default async function PaginaPlano({ searchParams }) {
                 </form>
               )}
 
-              <ul className={styles.itens}>
-                {FUNCOES.map((f) => {
-                  const tem = ePro || !f.soPro;
-                  return (
-                    <li key={f.texto} className={tem ? undefined : styles.naoTem}>
-                      <Icone nome={tem ? "visto" : "cruz"} tamanho={16} />
-                      {f.texto}
-                      <span className="so-leitores">{tem ? " (incluído)" : " (não incluído)"}</span>
-                    </li>
-                  );
-                })}
+              {/* o Essencial lista o que tem; o Pro só os extras (sem repetir as mesmas linhas) */}
+              {ePro && <p className={styles.tudoMais}>Tudo do Essencial, mais:</p>}
+              <ul className={`${styles.itens} ${ePro ? styles.itensPro : ""}`}>
+                {FUNCOES.filter((f) => (ePro ? f.soPro : !f.soPro)).map((f) => (
+                  <li key={f.texto}>
+                    <Icone nome="visto" tamanho={16} />
+                    {f.texto}
+                  </li>
+                ))}
               </ul>
             </article>
           );
         })}
       </div>
 
-      {/* ---------- como se paga ---------- */}
-      <section className={styles.mudar}>
-        <Icone nome="cadeado" tamanho={22} />
-        <div>
-          <h2>Pagamento seguro com a Stripe</h2>
-          <p>
-            O pagamento é feito na página da Stripe: o FlowCRM nunca vê os dados do cartão. Renova sozinho todos os
-            meses (ou todos os anos). Mudar de plano ou cancelar só conta no fim do período já pago: até lá ficas com o
-            plano que pagaste. O cartão, as faturas e o cancelamento estão na página Cobrança, no menu.
-            {!eAdmin && " Só os administradores podem mudar o plano."}
-          </p>
+      {/* ---------- como se paga (uma linha) ---------- */}
+      <p className={styles.mudar}>
+        <Icone nome="cadeado" tamanho={16} />
+        <span>
+          Pagamento seguro com a Stripe: o FlowCRM nunca vê os dados do cartão. Mudar de plano ou cancelar só conta no
+          fim do período já pago.{!eAdmin && " Só os administradores podem mudar o plano."}
           {modoTeste && (
-            <p className={styles.notaTeste}>
-              Modo de teste: não há dinheiro real. Usa o cartão 4242 4242 4242 4242, uma data futura e qualquer CVC.
-            </p>
+            <span className={styles.notaTeste}>
+              {" "}
+              Modo de teste: cartão 4242 4242 4242 4242, uma data futura e qualquer CVC.
+            </span>
           )}
-        </div>
-      </section>
+        </span>
+      </p>
 
-      {/* ---------- o que acontece ao passar do Pro ao Essencial ---------- */}
-      <section className={styles.perguntas}>
-        <h2>Quando a empresa passa do Pro ao Essencial</h2>
+      {/* ---------- o que acontece ao passar do Pro ao Essencial (fechado) ---------- */}
+      <details className={styles.perguntas}>
+        <summary>O que muda se a empresa passar ao Essencial</summary>
         <p>
-          A mudança só acontece no fim do período já pago: até esse dia a empresa continua com o Pro. Nesse dia perde
-          os benefícios do Pro. Nada se apaga: os leads, as tarefas, o histórico e as
-          propostas ficam todos. A única exceção é o formulário público, que fica com o design que fizeste no Pro.
+          Só muda no fim do período já pago. Nada se apaga: leads, tarefas, histórico e propostas ficam todos.
         </p>
         <ul>
           {perdas.map((f) => (
             <li key={f.texto}>{f.perde}</li>
           ))}
-          <li>
-            A equipa pode ter até {PLANOS.essencial.pessoas} pessoas. Para mudar, a equipa não pode ter mais pessoas do
-            que isso.
-          </li>
+          <li>A equipa pode ter até {PLANOS.essencial.pessoas} pessoas.</li>
         </ul>
-      </section>
+      </details>
     </div>
   );
 }
