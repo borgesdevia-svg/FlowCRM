@@ -1,7 +1,7 @@
 .seccao {
   max-width: var(--largura-max);
   margin: 0 auto;
-  padding: 96px 16px;
+  padding: 112px 16px 0;
   scroll-margin-top: 64px;
 }
 
@@ -22,7 +22,7 @@
    e cresce até ao fim quando o <Revelar> à volta ganha a classe global "visivel". */
 .linha {
   position: absolute;
-  top: 22px;
+  top: 28px; /* meio dos círculos de 56px */
   left: 16.6%;
   right: 16.6%;
   height: 2px;
@@ -53,14 +53,14 @@
 .numero {
   display: inline-grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
+  font-size: 1.15rem;
   background: var(--cor-fundo);
   border: 1px solid rgb(var(--rgb-destaque) / 0.5);
   color: var(--cor-destaque);
   font-weight: 700;
-  box-shadow: 0 0 24px rgb(var(--rgb-destaque) / 0.25);
 }
 
 .passos h3 {
@@ -78,7 +78,7 @@
    do lado esquerdo a ligar os números (assim não passa por cima do texto) */
 @media (max-width: 760px) {
   .seccao {
-    padding: 72px 16px;
+    padding-top: 80px;
   }
 
   .passos {
@@ -88,7 +88,7 @@
   }
 
   .passos li {
-    padding-left: 64px;
+    padding-left: 76px;
   }
 
   .numero {
@@ -98,7 +98,7 @@
   }
 
   .passos h3 {
-    margin-top: 10px;
+    margin-top: 14px;
   }
 
   .passos p {
@@ -106,9 +106,9 @@
   }
 
   .linha {
-    top: 23px;
+    top: 28px;
     bottom: 40px;
-    left: 22px;
+    left: 27px;
     right: auto;
     width: 2px;
     height: auto;
@@ -133,16 +133,9 @@
   }
 }
 
-/* botão no fim da secção, centrado, com uma nota pequena por baixo */
+/* botão no fim da secção, centrado */
 .acao {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin-top: 56px;
-}
-
-.acao small {
-  color: var(--cor-texto-fraco);
-  font-size: 0.85rem;
+  justify-content: center;
+  margin-top: 48px;
 }

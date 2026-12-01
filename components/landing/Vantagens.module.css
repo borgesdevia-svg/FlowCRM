@@ -1,87 +1,59 @@
-/* faixa a toda a largura, com fundo secundário e linhas finas em cima e em baixo */
-.faixa {
-  background: var(--cor-fundo-2);
-  border-top: 1px solid var(--cor-contorno);
-  border-bottom: 1px solid var(--cor-contorno);
+/* Vantagens: título centrado (CabecalhoSeccao) e as 4 razões numa grelha, sem cartões.
+   O mesmo fundo do resto da página. */
+.seccao {
+  max-width: var(--largura-max);
+  margin: 0 auto;
+  padding: 112px 16px 0;
   scroll-margin-top: 64px;
 }
 
-/* duas colunas: título (mais estreita) e lista (mais larga) */
-.interior {
-  display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: 64px;
-  align-items: start;
-  max-width: var(--largura-max);
-  margin: 0 auto;
-  padding: 112px 16px;
-}
-
-/* o título fica preso ao ecrã enquanto se percorre a lista (sticky) */
-.cabecalho {
-  position: sticky;
-  top: 112px;
-}
-
-.cabecalho h2 {
-  max-width: 14ch;
-  font-size: clamp(2rem, 4vw, 2.75rem);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
-  margin-bottom: 20px;
-}
-
-.cabecalho p {
-  max-width: 42ch;
-  color: var(--cor-texto-suave);
-  font-size: 1.05rem;
-}
-
-/* lista sem caixas: cada razão separada por uma linha fina */
 .lista {
   list-style: none;
-  margin: 0;
-  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 32px;
 }
 
-.lista li {
-  display: flex;
-  gap: 20px;
-  padding: 28px 0;
-  border-top: 1px solid rgb(var(--rgb-tinta) / 0.1);
-}
-
-.lista li:last-child {
-  border-bottom: 1px solid rgb(var(--rgb-tinta) / 0.1);
-}
-
-/* ícone simples, verde, sem quadrado à volta */
-.lista li > svg {
-  flex-shrink: 0;
-  margin-top: 3px;
+/* ícone de 24px num quadrado de 40px com fundo verde a 10% (igual nas Funcionalidades) */
+.icone {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 16px;
+  border-radius: 10px;
+  background: rgb(var(--rgb-destaque) / 0.1);
   color: var(--cor-destaque);
 }
 
 .lista h3 {
-  font-size: 1.15rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   margin-bottom: 6px;
 }
 
 .lista p {
-  max-width: 52ch;
+  max-width: 34ch;
   color: var(--cor-texto-suave);
-  font-size: 0.98rem;
+  font-size: 0.95rem;
 }
 
 @media (max-width: 900px) {
-  .interior {
-    grid-template-columns: 1fr;
-    gap: 40px;
-    padding: 80px 16px;
+  .lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
-  .cabecalho {
-    position: static;
+@media (max-width: 760px) {
+  .seccao {
+    padding-top: 80px;
+  }
+}
+
+@media (max-width: 520px) {
+  .lista {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 }

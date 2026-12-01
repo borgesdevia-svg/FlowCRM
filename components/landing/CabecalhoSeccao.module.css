@@ -1,6 +1,6 @@
 .cabecalho {
   max-width: 640px;
-  margin: 0 auto 56px;
+  margin: 0 auto 48px;
   text-align: center;
 }
 
@@ -18,10 +18,10 @@
 }
 
 .cabecalho h2 {
-  font-size: clamp(2rem, 4.8vw, 3.1rem);
-  font-weight: 650; /* títulos firmes e compactos, como no painel */
+  font-size: clamp(1.9rem, 4.2vw, 2.75rem); /* o mesmo tamanho em todas as secções */
+  font-weight: 600;
   letter-spacing: -0.02em;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   text-wrap: balance; /* linhas com tamanho parecido: nunca uma palavra sozinha em baixo */
 }
 

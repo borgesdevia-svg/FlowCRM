@@ -12,10 +12,9 @@ import ChamadaFinal from "@/components/landing/ChamadaFinal";
 // Landing page (rota "/"): a primeira página que um visitante vê.
 // É um componente de servidor: o HTML é gerado no servidor e chega pronto ao browser.
 // A ordem das secções responde, por ordem, às perguntas de quem chega:
-// o que é e como é por dentro? -> quanto custa (e o que tem cada plano)? -> o que faz?
-// -> como começo? -> porquê usar? -> dúvidas -> chamada final
-// Os layouts alternam (centrado, janela da app, planos lado a lado, listas com linhas finas)
-// para a página não ficar repetitiva.
+// o que é e como é por dentro? -> quanto custa? -> o que faz? -> como começo? -> porquê usar? -> dúvidas -> chamada final
+// Toda a página tem o mesmo fundo; o verde fica só para botões e pequenos realces.
+// Espaço entre secções: 112px em cima (80px no telemóvel), sempre igual.
 export default function Inicio() {
   return (
     <>

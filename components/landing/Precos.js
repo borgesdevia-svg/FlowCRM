@@ -7,7 +7,7 @@
 // É um componente de cliente ("use client") só por causa do interruptor Mensal | Anual:
 // o useState guarda a escolha e os preços mudam sem recarregar a página.
 // Layout: uma moldura única dividida em duas colunas (não dois cartões soltos),
-// com o Pro realçado por um brilho verde suave. Cada coluna mostra a lista toda
+// sobre o mesmo fundo escuro da página; o Pro distingue-se pelo nome e pelo botão verdes. Cada coluna mostra a lista toda
 // das funções com ✓ (incluído) ou ✗ (não incluído), para se ver logo a diferença.
 
 import { useState } from "react";
@@ -32,7 +32,7 @@ export default function Precos() {
     <section id="precos" className={styles.seccao}>
       <CabecalhoSeccao
         titulo="Um preço para a empresa toda"
-        subtitulo="Pagas por empresa, não por pessoa. Por mês ou por ano, e cancelas quando quiseres."
+        subtitulo="Pagas por empresa, não por pessoa. Cancelas quando quiseres."
       />
 
       {/* interruptor Mensal | Anual: dois botões, o ativo fica marcado (aria-pressed) */}

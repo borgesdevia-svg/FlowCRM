@@ -1,7 +1,7 @@
 .seccao {
   max-width: 760px;
   margin: 0 auto;
-  padding: 96px 16px 48px;
+  padding: 112px 16px 0;
   scroll-margin-top: 64px;
 }
 
@@ -69,8 +69,8 @@
   }
 }
 
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   .seccao {
-    padding-top: 72px;
+    padding-top: 80px;
   }
 }

@@ -1,12 +1,9 @@
 import Link from "next/link";
-import Icone from "@/components/Icone";
 import styles from "./Rodape.module.css";
 import SimboloLogo from "@/components/SimboloLogo";
 
-// Rodapé das páginas públicas: marca, colunas de links, contactos e informação legal.
-// ATENÇÃO: o email de contacto é um exemplo (o domínio flowcrm.pt não é nosso).
-// Antes da defesa, trocar por um email real do projeto ou retirar.
-const EMAIL_CONTACTO = "contacto@flowcrm.pt";
+// Rodapé das páginas públicas: marca, colunas de links e informação legal.
+// O email de contacto (contacto@flowcrm.pt) foi retirado a 2026-12-01: o domínio não é nosso.
 
 const colunas = [
   {
@@ -50,12 +47,6 @@ export default function Rodape() {
             </span>
           </Link>
           <p>Gestão de clientes e vendas para pequenas equipas comerciais.</p>
-
-          {/* contacto: "mailto:" abre o programa de email de quem clica */}
-          <a href={`mailto:${EMAIL_CONTACTO}`} className={styles.contacto}>
-            <Icone nome="email" tamanho={16} />
-            {EMAIL_CONTACTO}
-          </a>
         </div>
 
         {colunas.map((coluna) => (

@@ -3,9 +3,9 @@
 /* A secção é alta: o scroll "dentro" dela é o que muda as páginas.
    --n (número de páginas) vem do JavaScript.
    --por-pagina: quanto scroll gasta cada página, em % da altura do ecrã.
-   Valor baixo = visita rápida (antes era 85, agora 40). */
+   Valor baixo = visita rápida (antes 85, depois 40, agora 20: ~2000px de scroll preso num ecrã de 900px). */
 .tour {
-  --por-pagina: 40;
+  --por-pagina: 20;
   --altura-barra: 64px; /* altura da barra de topo, que fica por cima */
   position: relative;
   height: calc((var(--n) * var(--por-pagina) + 100) * 1svh);
@@ -137,11 +137,11 @@
 }
 
 /* ---------- a janela ---------- */
-/* A largura é a menor de três: o ecrã, 1240px, ou a que dá 16:10 com a altura livre
-   (ecrã menos a barra de topo e uma margem). Assim a janela nunca fica achatada. */
+/* A largura é a menor de três: o ecrã, 1128px (a mesma largura útil das outras secções:
+   --largura-max menos 16px de cada lado), ou a que dá 2:1 com a altura livre. */
 .palco {
   position: relative;
-  width: min(100%, 1240px, (100svh - var(--altura-barra) - 32px) * 1.6);
+  width: min(100%, calc(var(--largura-max) - 32px), (100svh - var(--altura-barra) - 32px) * 2);
 }
 
 /* brilho verde suave por trás da janela */
@@ -162,8 +162,8 @@
 
 .janela {
   /* proporção de monitor; a largura do .palco já garante que cabe na altura do ecrã */
-  aspect-ratio: 16 / 10;
-  min-height: 320px;
+  aspect-ratio: 2 / 1; /* baixa o suficiente para não sobrar espaço vazio por baixo do conteúdo */
+  min-height: 540px; /* em ecrãs médios (tablet) o 2:1 ficava baixo e cortava as Configurações */
   display: flex;
   flex-direction: column;
   /* fundo liso; o brilho verde está no .palco::before */
@@ -376,7 +376,7 @@
 .cartao > small {
   display: block;
   color: var(--cor-texto-fraco);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .suave {
@@ -390,7 +390,7 @@
   border-radius: 999px;
   background: color-mix(in srgb, var(--cor) 20%, transparent);
   color: color-mix(in srgb, var(--cor) 55%, white);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -408,9 +408,10 @@
   animation: escrever 0.9s steps(14) 0.5s forwards;
 }
 
+/* no fim o recorte passa um pouco para fora: a última letra e o cursor nunca ficam cortados */
 @keyframes escrever {
   to {
-    clip-path: inset(0 0 0 0);
+    clip-path: inset(-2px -8px -2px -2px);
   }
 }
 
@@ -431,7 +432,7 @@
 .numeros em {
   font-style: normal;
   color: var(--cor-destaque);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .graficos {
@@ -506,7 +507,7 @@
 
 .barras small {
   color: var(--cor-texto-fraco);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 /* ============ Página 2: Clientes ============ */
@@ -599,7 +600,7 @@
   border-radius: 50%;
   background: var(--cor-superficie-verde);
   color: var(--cor-destaque);
-  font-size: 0.62rem;
+  font-size: 0.75rem;
 }
 
 /* ============ Página 3: Ficha do cliente ============ */
@@ -676,7 +677,7 @@
 
 .evento small {
   color: var(--cor-texto-fraco);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 .evento p {
@@ -725,7 +726,7 @@
   gap: 6px;
   margin-bottom: 2px;
   color: var(--cor-texto-suave);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -754,7 +755,7 @@
 
 .negocio small {
   color: var(--cor-texto-fraco);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 /* o cartão da Marta salta para a coluna ao lado.
@@ -808,7 +809,7 @@
 
 .tarefa small {
   color: var(--cor-texto-fraco);
-  font-size: 0.72rem;
+  font-size: 0.75rem;
 }
 
 .caixa {
@@ -880,7 +881,7 @@
   border-radius: 999px;
   background: rgb(var(--rgb-tinta) / 0.05);
   color: var(--cor-texto-suave);
-  font-size: 0.7rem;
+  font-size: 0.75rem;
 }
 
 /* ============ Telemóvel ============ */
@@ -1153,25 +1154,26 @@
     display: none;
   }
 
+  /* 4 colunas não cabem: 2 x 2 (Novo e Em negociação lado a lado, para a Marta saltar) */
   .pipeline {
-    --pad: 6px;
-    --vao: 6px;
-  }
-
-  .tituloColuna {
-    font-size: 0.62rem;
+    --pad: 8px;
+    --vao: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
   }
 
   .negocio {
-    padding: 7px;
-  }
-
-  .negocio small {
-    display: none;
+    padding: 8px 10px;
   }
 
   .negocio strong {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
+  }
+
+  /* o email da ficha parte a linha em vez de ser cortado */
+  .cabecaFicha small {
+    display: block;
+    overflow-wrap: anywhere;
   }
 }
 

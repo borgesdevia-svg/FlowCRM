@@ -1,31 +1,40 @@
 .seccao {
   max-width: var(--largura-max);
   margin: 0 auto;
-  padding: 48px 16px 112px;
+  padding: 112px 16px 72px;
 }
 
+/* só um brilho verde radial muito suave por trás do texto (sem caixa nem cor de fundo nova) */
 .caixa {
   position: relative;
-  padding: 96px 24px;
-  border-radius: 28px;
-  border: 1px solid var(--cor-contorno);
-  background: var(--cor-fundo);
+  isolation: isolate;
+  padding: 56px 0 24px;
   text-align: center;
+}
+
+.caixa::before {
+  content: "";
+  position: absolute;
+  inset: -10% 10% -20%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgb(var(--rgb-destaque) / 0.09), transparent);
 }
 
 .caixa h2 {
   max-width: 15ch;
   margin: 0 auto 18px;
   text-wrap: balance;
-  font-size: clamp(2.1rem, 5.5vw, 3.6rem);
-  font-weight: 500;
-  letter-spacing: -0.025em; /* Bricolage é estreita: menos apertado do que com o Geist */
+  font-size: clamp(2.1rem, 5vw, 3.2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
   line-height: 1.05;
 }
 
 .texto {
   color: var(--cor-texto-suave);
   font-size: 1.05rem;
+  text-wrap: balance;
   margin-bottom: 36px;
 }
 
@@ -41,9 +50,8 @@
   font-size: 1rem;
 }
 
-@media (max-width: 640px) {
-  .caixa {
-    padding: 64px 20px;
-    border-radius: 20px;
+@media (max-width: 760px) {
+  .seccao {
+    padding: 80px 16px 56px;
   }
 }

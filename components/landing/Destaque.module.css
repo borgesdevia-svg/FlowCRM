@@ -1,73 +1,11 @@
-/* Destaque: texto e botões centrados.
-   Fundo: duas manchas de cor (verde e azul) que deslizam devagar por trás do título,
-   para a página não ser só preto liso. */
+/* Destaque: texto e botões centrados, sobre o fundo liso da página
+   (sem manchas de cor: a página inteira tem uma só cor de fundo). */
 .destaque {
   --altura-barra: 64px;
   position: relative;
-  isolation: isolate; /* o fundo (z-index: -1) fica dentro da secção */
-  overflow: clip; /* as manchas, ao deslizar, não criam scroll para o lado */
   /* a secção sobe para trás da barra de topo (que é transparente) */
   margin-top: calc(var(--altura-barra) * -1);
-  padding: calc(var(--altura-barra) + 80px) 16px 24px;
-}
-
-/* As manchas: cada uma é um gradiente radial que já se desvanece sozinho até transparente
-   (sem filter: blur, que seria pesado). Só se mexe o transform, que a placa gráfica faz
-   sem redesenhar: fica fluido mesmo no telemóvel.
-   Ficam na metade de cima da secção, para não serem cortadas no fundo. */
-.destaque::before,
-.destaque::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  will-change: transform;
-}
-
-/* mancha verde, à esquerda do centro */
-.destaque::before {
-  top: -35%;
-  left: 8%;
-  width: 60%;
-  height: 110%;
-  background: radial-gradient(closest-side, rgb(var(--rgb-destaque) / 0.24), transparent);
-  animation: deriva-verde 18s ease-in-out infinite alternate;
-}
-
-/* mancha azul, à direita do centro */
-.destaque::after {
-  top: -25%;
-  right: 6%;
-  width: 50%;
-  height: 100%;
-  background: radial-gradient(closest-side, rgb(56 132 246 / 0.16), transparent);
-  animation: deriva-azul 23s ease-in-out infinite alternate;
-}
-
-@keyframes deriva-verde {
-  from {
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  to {
-    transform: translate3d(22%, 6%, 0) scale(1.12);
-  }
-}
-
-@keyframes deriva-azul {
-  from {
-    transform: translate3d(0, 4%, 0) scale(1.08);
-  }
-  to {
-    transform: translate3d(-26%, -4%, 0) scale(0.95);
-  }
-}
-
-/* "menos movimento": as manchas ficam paradas */
-@media (prefers-reduced-motion: reduce) {
-  .destaque::before,
-  .destaque::after {
-    animation: none;
-  }
+  padding: calc(var(--altura-barra) + 88px) 16px 24px;
 }
 
 .conteudo {
@@ -91,6 +29,7 @@
 
 .descricao {
   max-width: 52ch; /* linhas curtas leem-se melhor */
+  text-wrap: balance;
   color: var(--cor-texto-suave);
   font-size: clamp(1rem, 2.2vw, 1.15rem);
   margin-bottom: 36px;

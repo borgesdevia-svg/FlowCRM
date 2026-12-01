@@ -1,12 +1,12 @@
 .seccao {
   max-width: var(--largura-max);
   margin: 0 auto;
-  padding: 112px 16px 48px; /* em baixo menos: a secção seguinte já tem o seu espaço */
+  padding: 112px 16px 0;
   scroll-margin-top: 64px; /* espaço para a barra fixa ao saltar para #funcionalidades */
 }
 
 /* lista com linhas finas em duas colunas, como as listas do iPhone
-   (sem cartões, sem ícones em quadrados, sem animações de entrada) */
+   (sem cartões nem animações de entrada; o ícone vai num quadrado verde suave) */
 .lista {
   list-style: none;
   display: grid;
@@ -17,17 +17,22 @@
 
 .item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
-  padding: 26px 0;
+  padding: 22px 0;
   border-bottom: 1px solid var(--cor-contorno);
 }
 
-/* ícone simples, na cor do texto suave: o verde fica para os botões */
+/* ícone de 24px num quadrado de 40px com fundo verde a 10% (igual nas Vantagens) */
 .icone {
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  margin-top: 2px;
-  color: var(--cor-texto-suave);
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: rgb(var(--rgb-destaque) / 0.1);
+  color: var(--cor-destaque);
 }
 
 .item h3 {
@@ -45,7 +50,7 @@
 
 @media (max-width: 640px) {
   .seccao {
-    padding: 80px 16px;
+    padding-top: 80px;
   }
 
   .lista {

@@ -1,7 +1,7 @@
 .seccao {
   max-width: 960px;
   margin: 0 auto;
-  padding: 112px 16px 32px;
+  padding: 112px 16px 0;
   scroll-margin-top: 64px;
 }
 
@@ -9,7 +9,7 @@
 .periodo {
   display: flex;
   width: fit-content;
-  margin: -24px auto 40px;
+  margin: -12px auto 40px;
   padding: 4px;
   border: 1px solid var(--cor-contorno);
   border-radius: 999px;
@@ -53,7 +53,7 @@
   border: 1px solid var(--cor-contorno);
   border-radius: 18px;
   overflow: hidden;
-  background: var(--cor-fundo-2);
+  background: var(--cor-fundo); /* o mesmo fundo escuro da página */
 }
 
 .plano {

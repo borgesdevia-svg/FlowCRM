@@ -7,15 +7,15 @@ import styles from "./ComoFunciona.module.css";
 // que se "desenha" quando a secção aparece no ecrã.
 
 const passos = [
-  { titulo: "Regista a empresa e escolhe o plano", texto: "Cria a conta e paga com cartão, por mês ou por ano. Quem regista fica como administrador." },
-  { titulo: "Junta a tua equipa", texto: "Adiciona os comerciais. Cada um vê os seus leads; o admin vê todos." },
-  { titulo: "Recebe e acompanha leads", texto: "Partilha o formulário público e segue cada negócio a partir do painel." },
+  { titulo: "Regista a empresa", texto: "Escolhe o plano e paga com cartão, por mês ou por ano." },
+  { titulo: "Junta a equipa", texto: "Cada comercial vê os seus leads; o admin vê todos." },
+  { titulo: "Recebe leads", texto: "Partilha o formulário e segue cada negócio no painel." },
 ];
 
 export default function ComoFunciona() {
   return (
     <section id="como-funciona" className={styles.seccao}>
-      <CabecalhoSeccao titulo="Começar demora 3 passos" />
+      <CabecalhoSeccao titulo="Começar em 3 passos" />
 
       <Revelar>
         <div className={styles.trilho}>
@@ -39,7 +39,6 @@ export default function ComoFunciona() {
         <Link href="/registo" className="botao">
           Criar a conta da empresa
         </Link>
-        <small>Cancelas quando quiseres.</small>
       </Revelar>
     </section>
   );
