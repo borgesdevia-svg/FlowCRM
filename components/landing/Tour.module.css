@@ -438,13 +438,19 @@
 }
 
 /* ============ Página 1: Visão geral ============ */
+/* três números lado a lado, separados por um fio fino */
 .visao {
   width: 100%;
-  max-width: 880px;
+  max-width: 800px;
   display: grid;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: center;
   gap: 48px;
+}
+
+.numero + .numero {
+  padding-left: 48px;
+  border-left: 1px solid var(--j-linha);
 }
 
 .numero small {
@@ -467,12 +473,6 @@
   color: var(--j-acento);
   font-size: 0.9rem;
   font-weight: 500;
-}
-
-.grafico small {
-  display: block;
-  color: var(--j-suave);
-  font-size: 0.8rem;
 }
 
 .areaGrafico {
@@ -952,7 +952,11 @@
   }
 
   .visao {
-    gap: 32px;
+    gap: 28px;
+  }
+
+  .numero + .numero {
+    padding-left: 28px;
   }
 
   .aspeto {
@@ -1044,10 +1048,16 @@
     padding: 16px;
   }
 
-  /* Visão geral: o número por cima do gráfico */
+  /* Visão geral: os três números um por baixo do outro, separados por um fio */
   .visao {
     grid-template-columns: 1fr;
-    gap: 28px;
+    gap: 18px;
+  }
+
+  .numero + .numero {
+    padding: 18px 0 0;
+    border-left: 0;
+    border-top: 1px solid var(--j-linha);
   }
 
   .numero strong {

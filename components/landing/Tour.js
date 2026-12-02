@@ -29,7 +29,7 @@ const ECRAS = [
     separador: "Visão geral",
     url: "flowcrm.app/painel",
     titulo: "O que importa, num relance",
-    texto: "Quanto está em negociação e como chegam os leads.",
+    texto: "Os teus leads, os negócios e o que há para hoje.",
   },
   {
     separador: "Leads",
@@ -65,7 +65,6 @@ const ECRAS = [
 
 // Novos leads por dia nos últimos 30 dias (o último é hoje, 2 dez).
 // Valores fixos: o servidor e o browser desenham exatamente o mesmo (sem erro de hidratação).
-// Os últimos 14 são os de sempre da Visão geral.
 const LEADS = [2, 3, 2, 4, 3, 3, 5, 4, 3, 5, 4, 6, 4, 5, 3, 4, 3, 4, 3, 6, 5, 7, 6, 8, 7, 9, 8, 11, 10, 12];
 const INICIO = { 7: "26 nov", 14: "19 nov", 30: "3 nov" }; // primeiro dia de cada período
 
@@ -262,7 +261,7 @@ export default function Tour() {
               {/* as páginas escondidas têm visibility: hidden (CSS): não recebem cliques nem foco */}
               <div className={styles.paginas}>
                 <div className={classeEcra(0)} aria-hidden="true">
-                  <EcraPainel tipo={aspeto.tipo} dias={aspeto.dias} />
+                  <EcraPainel />
                 </div>
                 <div className={classeEcra(1)} aria-hidden="true">
                   <EcraClientes />
@@ -299,9 +298,9 @@ export default function Tour() {
 
 // ---------- As páginas falsas da app ----------
 // Cada página tem UMA ideia. Os números batem certo entre páginas
-// (48 200 € em negociação, a Marta com 2 400 €).
+// (5 leads, a Marta com 2 400 €).
 
-// O gráfico dos novos leads (Visão geral e pré-visualização nas Configurações).
+// O gráfico dos novos leads (pré-visualização nas Configurações).
 // tipo: "linha" ou "barras"; dias: 7, 14 ou 30. Desenho de 300 x 100, esticado à caixa.
 function Grafico({ tipo, dias }) {
   const serie = LEADS.slice(-dias);
@@ -349,20 +348,24 @@ function Grafico({ tipo, dias }) {
   );
 }
 
-// Página 1: o valor em negociação, grande, e os novos leads do período escolhido.
-function EcraPainel({ tipo, dias }) {
+// Página 1: três números simples, lado a lado. Batem certo com as outras páginas
+// (5 leads, 2 em negociação, 4 tarefas para hoje com 2 feitas).
+function EcraPainel() {
+  const numeros = [
+    { rotulo: "Leads", valor: "5", nota: "1 novo esta semana" },
+    { rotulo: "Em negociação", valor: "2", nota: "Marta e Oficina Lopes" },
+    { rotulo: "Tarefas hoje", valor: "4", nota: "2 já feitas" },
+  ];
+
   return (
     <div className={styles.visao}>
-      <div className={styles.numero}>
-        <small>Em negociação</small>
-        <strong>48 200 €</strong>
-        <span>+5 900 € esta semana</span>
-      </div>
-
-      <div className={styles.grafico}>
-        <small>Novos leads, últimos {dias} dias</small>
-        <Grafico tipo={tipo} dias={dias} />
-      </div>
+      {numeros.map((n) => (
+        <div key={n.rotulo} className={styles.numero}>
+          <small>{n.rotulo}</small>
+          <strong>{n.valor}</strong>
+          <span>{n.nota}</span>
+        </div>
+      ))}
     </div>
   );
 }
@@ -500,7 +503,7 @@ function EcraTarefas() {
 }
 
 // Página 6: as Configurações, com controlos a sério. À esquerda as escolhas,
-// à direita a pré-visualização do gráfico (que também muda na Visão geral).
+// à direita a pré-visualização do gráfico.
 function EcraPersonalizar({ aspeto, mudar }) {
   const id = useId(); // nomes únicos para os grupos de botões de opção
 
