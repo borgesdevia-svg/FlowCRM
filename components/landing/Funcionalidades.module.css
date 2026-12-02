@@ -5,47 +5,59 @@
   scroll-margin-top: 64px; /* espaço para a barra fixa ao saltar para #funcionalidades */
 }
 
-/* lista com linhas finas em duas colunas, como as listas do iPhone
-   (sem cartões nem animações de entrada; o ícone vai num quadrado verde suave) */
+/* grelha de cartões: 4 colunas, 2 no tablet, 1 no telemóvel */
 .lista {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 56px;
-  border-top: 1px solid var(--cor-contorno);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
 }
 
-.item {
+.lista li {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  padding: 22px 0;
-  border-bottom: 1px solid var(--cor-contorno);
+  min-width: 0;
+}
+
+/* sobrepõe o estilo base do SpotlightCard (.spotlight-card):
+   o seletor duplo garante que ganha, seja qual for a ordem dos CSS */
+.lista .cartao {
+  flex: 1;
+  min-width: 0;
+  padding: 22px;
+  border-radius: 16px;
+  --spotlight-card-surface: var(--cor-cartao);
+  --spotlight-card-border: var(--cor-contorno);
+  --spotlight-card-shadow: none;
 }
 
 /* ícone de 24px num quadrado de 40px com fundo verde a 10% (igual nas Vantagens) */
 .icone {
   display: grid;
   place-items: center;
-  flex-shrink: 0;
   width: 40px;
   height: 40px;
+  margin-bottom: 18px;
   border-radius: 10px;
   background: rgb(var(--rgb-destaque) / 0.1);
   color: var(--cor-destaque);
 }
 
-.item h3 {
-  font-size: 1.1rem;
+.cartao h3 {
+  font-size: 1.05rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  margin-bottom: 4px;
+  margin-bottom: 6px;
 }
 
-.item p {
-  max-width: 46ch;
+.cartao p {
   color: var(--cor-texto-suave);
-  font-size: 0.95rem;
+  font-size: 0.93rem;
+}
+
+@media (max-width: 960px) {
+  .lista {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
@@ -55,9 +67,5 @@
 
   .lista {
     grid-template-columns: 1fr;
-  }
-
-  .item {
-    padding: 20px 0;
   }
 }

@@ -1,46 +1,54 @@
+/* duas colunas: título à esquerda (fixo), passos à direita */
 .seccao {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 64px;
+  align-items: start;
   max-width: var(--largura-max);
   margin: 0 auto;
-  padding: 112px 16px 0;
+  padding: 136px 16px 0;
   scroll-margin-top: 64px;
 }
 
-/* contentor da linha + lista (a linha posiciona-se em relação a ele) */
-.trilho {
-  position: relative;
+.lado {
+  position: sticky;
+  top: 112px;
 }
 
+.lado :global(.botao) {
+  margin-top: 8px;
+}
+
+/* linha de tempo: uma linha vertical que cresce, com os números por cima */
 .passos {
+  position: relative;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
-  text-align: center;
+  gap: 56px;
 }
 
-/* Linha horizontal atrás dos números. Começa com largura 0 (scaleX(0))
-   e cresce até ao fim quando o <Revelar> à volta ganha a classe global "visivel". */
-.linha {
+.passos::before {
+  content: "";
   position: absolute;
-  top: 28px; /* meio dos círculos de 56px */
-  left: 16.6%;
-  right: 16.6%;
-  height: 2px;
-  background: linear-gradient(90deg, var(--cor-destaque), rgb(var(--rgb-destaque) / 0.2));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 1.4s var(--curva) 0.3s;
+  top: 8px;
+  bottom: 8px;
+  left: 31px;
+  width: 1px;
+  background: rgb(var(--rgb-destaque) / 0.45);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 1.4s var(--curva) 0.2s;
 }
 
-:global(.visivel) .linha {
-  transform: scaleX(1);
+:global(.visivel) .passos::before {
+  transform: scaleY(1);
 }
 
-/* cada passo aparece um a seguir ao outro (atraso em --atraso) */
 .passos li {
   position: relative;
+  padding-left: 104px;
   opacity: 0;
-  transform: translateY(16px);
+  transform: translateY(14px);
   transition: opacity 0.7s var(--curva), transform 0.7s var(--curva);
   transition-delay: var(--atraso);
 }
@@ -50,75 +58,65 @@
   transform: none;
 }
 
+/* número grande, sobre o fundo da página para "cortar" a linha */
 .numero {
-  display: inline-grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  font-size: 1.15rem;
+  position: absolute;
+  left: 0;
+  top: -6px;
+  width: 64px;
+  padding: 6px 0;
   background: var(--cor-fundo);
-  border: 1px solid rgb(var(--rgb-destaque) / 0.5);
+  font-family: var(--font-titulo);
+  font-size: 3.4rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
   color: var(--cor-destaque);
-  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .passos h3 {
-  font-size: 1.15rem;
-  margin: 20px 0 8px;
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
 }
 
 .passos p {
-  max-width: 300px;
-  margin: 0 auto;
+  max-width: 40ch;
   color: var(--cor-texto-suave);
 }
 
-/* no telemóvel: passos em coluna, alinhados à esquerda, com a linha vertical
-   do lado esquerdo a ligar os números (assim não passa por cima do texto) */
-@media (max-width: 760px) {
+@media (max-width: 900px) {
   .seccao {
-    padding-top: 80px;
+    grid-template-columns: 1fr;
+    gap: 48px;
+    padding-top: 88px;
+  }
+
+  .lado {
+    position: static;
   }
 
   .passos {
-    grid-template-columns: 1fr;
-    gap: 36px;
-    text-align: left;
+    gap: 40px;
   }
 
   .passos li {
     padding-left: 76px;
   }
 
+  .passos::before {
+    left: 23px;
+  }
+
   .numero {
-    position: absolute;
-    left: 0;
-    top: 0;
+    width: 48px;
+    font-size: 2.6rem;
   }
 
   .passos h3 {
-    margin-top: 14px;
-  }
-
-  .passos p {
-    margin: 0;
-  }
-
-  .linha {
-    top: 28px;
-    bottom: 40px;
-    left: 27px;
-    right: auto;
-    width: 2px;
-    height: auto;
-    background: linear-gradient(180deg, var(--cor-destaque), rgb(var(--rgb-destaque) / 0.2));
-    transform: scaleY(0);
-    transform-origin: top;
-  }
-
-  :global(.visivel) .linha {
-    transform: scaleY(1);
+    font-size: 1.3rem;
   }
 }
 
@@ -126,16 +124,11 @@
   .passos li {
     opacity: 1;
     transform: none;
+    transition: none;
   }
 
-  .linha {
+  .passos::before {
     transform: none;
+    transition: none;
   }
-}
-
-/* botão no fim da secção, centrado */
-.acao {
-  display: flex;
-  justify-content: center;
-  margin-top: 48px;
 }

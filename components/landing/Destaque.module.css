@@ -17,7 +17,7 @@
   align-items: center;
 }
 
-.destaque h1 {
+.titulo {
   max-width: 16ch;
   text-wrap: balance; /* o browser equilibra o tamanho das duas linhas */
   font-size: clamp(2.6rem, 6.8vw, 4.9rem); /* adapta-se à largura do ecrã */
@@ -25,6 +25,26 @@
   letter-spacing: -0.02em; /* Bricolage já é estreita: aperta-se pouco */
   line-height: 1.05;
   margin-bottom: 24px;
+}
+
+.tituloTexto {
+  justify-content: center;
+  column-gap: 0.28em;
+}
+
+/* fundo de ondas: ocupa a secção toda e esvanece nas margens */
+.fundo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 55%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 55%, transparent);
+}
+
+.conteudo {
+  position: relative;
+  z-index: 1;
 }
 
 .descricao {

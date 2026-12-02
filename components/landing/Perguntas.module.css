@@ -1,16 +1,18 @@
 .seccao {
-  max-width: 760px;
+  max-width: 780px;
   margin: 0 auto;
-  padding: 112px 16px 0;
+  padding: 104px 16px 0;
   scroll-margin-top: 64px;
 }
 
 .lista {
-  border-top: 1px solid rgb(var(--rgb-tinta) / 0.08);
+  border-top: 1px solid var(--cor-texto-fraco);
+  counter-reset: pergunta;
 }
 
 .item {
-  border-bottom: 1px solid rgb(var(--rgb-tinta) / 0.08);
+  border-bottom: 1px solid var(--cor-contorno);
+  counter-increment: pergunta;
 }
 
 /* a pergunta: clicável, com um "+" à direita que roda para "×" quando abre */
@@ -19,15 +21,33 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 20px 4px;
-  font-size: 1.05rem;
-  font-weight: 500;
+  padding: 26px 4px;
+  font-family: var(--font-titulo);
+  font-size: 1.3rem;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
   cursor: pointer;
   list-style: none; /* tira o triângulo por defeito */
 }
 
 .item summary::-webkit-details-marker {
   display: none;
+}
+
+.item summary::before {
+  content: counter(pergunta, decimal-leading-zero) / "";
+  flex-shrink: 0;
+  width: 2.2em;
+  color: var(--cor-texto-suave);
+  font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-size: 0.85rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.item summary span {
+  flex: 1;
 }
 
 .item summary::after {
@@ -56,8 +76,8 @@
 
 /* a resposta aparece a deslizar quando se abre (resposta a um clique) */
 .item p {
-  padding: 0 4px 20px;
-  max-width: 62ch;
+  padding: 0 4px 28px calc(4px + 2.2em + 16px);
+  max-width: 66ch;
   color: var(--cor-texto-suave);
   animation: abrir 0.3s var(--curva);
 }
@@ -72,5 +92,22 @@
 @media (max-width: 760px) {
   .seccao {
     padding-top: 80px;
+  }
+
+  .item summary {
+    font-size: 1.12rem;
+    padding: 20px 0;
+  }
+
+  .item p {
+    padding-left: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .item p,
+  .item summary::after {
+    animation: none;
+    transition: none;
   }
 }

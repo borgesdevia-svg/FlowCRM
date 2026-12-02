@@ -13,6 +13,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import Icone from "@/components/Icone";
+import BorderGlow from "@/components/reactbits/BorderGlow";
+import CountUp from "@/components/reactbits/CountUp/CountUp";
 import CabecalhoSeccao from "./CabecalhoSeccao";
 import styles from "./Precos.module.css";
 import { FUNCOES, MESES_PAGOS_NO_ANUAL, PLANOS as PLANOS_BASE } from "@/lib/planos";
@@ -45,6 +47,16 @@ export default function Precos() {
         </button>
       </div>
 
+      {/* React Bits "BorderGlow": o contorno da moldura acende-se em verde perto do cursor */}
+      <BorderGlow
+        className={styles.moldura}
+        backgroundColor="#0f1115"
+        borderRadius={18}
+        glowColor="142 71 45"
+        colors={["#22c55e", "#4ade80", "#15803d"]}
+        glowRadius={28}
+        fillOpacity={0.25}
+      >
       <div className={styles.planos}>
         {PLANOS.map((p) => (
           <article key={p.nome} className={p.destaque ? `${styles.plano} ${styles.pro}` : styles.plano}>
@@ -53,7 +65,10 @@ export default function Precos() {
 
             {/* aria-live: quem usa leitor de ecrã ouve o preço novo ao trocar o período */}
             <p className={styles.preco} aria-live="polite">
-              <strong>{euros(anual ? p.mensal * MESES_PAGOS_NO_ANUAL : p.mensal)}</strong>
+              {/* os algarismos "rolam" até ao valor sempre que se troca o período (React Bits "CountUp") */}
+              <strong>
+                <CountUp key={anual ? "ano" : "mes"} to={anual ? p.mensal * MESES_PAGOS_NO_ANUAL : p.mensal} duration={0.9} suffix=" €" />
+              </strong>
               <span>{anual ? "/ano" : "/mês"}</span>
             </p>
             <p className={styles.notaPreco}>
@@ -87,6 +102,7 @@ export default function Precos() {
           </article>
         ))}
       </div>
+      </BorderGlow>
     </section>
   );
 }

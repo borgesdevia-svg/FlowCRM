@@ -1,12 +1,24 @@
 .seccao {
+  position: relative;
   max-width: var(--largura-max);
   margin: 0 auto;
   padding: 112px 16px 72px;
 }
 
+/* raios por trás do texto; esvanecem para baixo para não haver corte seco */
+.raios {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+
 /* só um brilho verde radial muito suave por trás do texto (sem caixa nem cor de fundo nova) */
 .caixa {
   position: relative;
+  z-index: 1;
   isolation: isolate;
   padding: 56px 0 24px;
   text-align: center;

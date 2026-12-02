@@ -1,59 +1,66 @@
-/* Vantagens: título centrado (CabecalhoSeccao) e as 4 razões numa grelha, sem cartões.
-   O mesmo fundo do resto da página. */
+/* Vantagens: grelha 2 x 2 desenhada só com linhas finas */
 .seccao {
-  max-width: var(--largura-max);
+  max-width: 960px;
   margin: 0 auto;
-  padding: 112px 16px 0;
+  padding: 128px 16px 0;
   scroll-margin-top: 64px;
 }
 
 .lista {
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 40px 32px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--cor-contorno);
 }
 
-/* ícone de 24px num quadrado de 40px com fundo verde a 10% (igual nas Funcionalidades) */
-.icone {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 16px;
-  border-radius: 10px;
-  background: rgb(var(--rgb-destaque) / 0.1);
+.lista li {
+  display: flex;
+  gap: 18px;
+  padding: 36px 32px 36px 0;
+  border-bottom: 1px solid var(--cor-contorno);
+}
+
+/* a coluna da direita tem a sua linha vertical e algum respiro */
+.lista li:nth-child(even) {
+  padding-left: 32px;
+  border-left: 1px solid var(--cor-contorno);
+}
+
+.lista svg {
+  flex-shrink: 0;
+  margin-top: 5px;
   color: var(--cor-destaque);
 }
 
 .lista h3 {
-  font-size: 1.1rem;
+  font-size: 1.45rem;
   font-weight: 600;
   letter-spacing: -0.02em;
-  margin-bottom: 6px;
+  line-height: 1.2;
+  margin-bottom: 8px;
 }
 
 .lista p {
   max-width: 34ch;
   color: var(--cor-texto-suave);
-  font-size: 0.95rem;
-}
-
-@media (max-width: 900px) {
-  .lista {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 760px) {
   .seccao {
-    padding-top: 80px;
+    padding-top: 88px;
   }
-}
 
-@media (max-width: 520px) {
   .lista {
     grid-template-columns: 1fr;
-    gap: 32px;
+  }
+
+  .lista li,
+  .lista li:nth-child(even) {
+    padding: 28px 0;
+    border-left: 0;
+  }
+
+  .lista h3 {
+    font-size: 1.25rem;
   }
 }

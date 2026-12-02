@@ -1,8 +1,10 @@
 import Icone from "@/components/Icone";
+import SpotlightCard from "@/components/reactbits/SpotlightCard";
 import CabecalhoSeccao from "./CabecalhoSeccao";
 import styles from "./Funcionalidades.module.css";
 
-// Secção de funcionalidades: uma lista simples, com linhas finas, em duas colunas.
+// Secção de funcionalidades: grelha de cartões com luz que segue o cursor (React Bits).
+// (O texto abaixo descreve a versão anterior, em lista.)
 // Antes tinha cinco "demonstrações" da app, mas repetiam o que o Tour (lá em cima)
 // já mostra com as páginas verdadeiras, e o formato título + ✓ + imagem, cinco vezes,
 // parecia um modelo de site feito por IA. Aqui fica só o texto: o que a app faz.
@@ -26,14 +28,20 @@ export default function Funcionalidades() {
 
       <ul className={styles.lista}>
         {FUNCIONALIDADES.map((f) => (
-          <li key={f.titulo} className={styles.item}>
-            <span className={styles.icone}>
-              <Icone nome={f.icone} tamanho={24} />
-            </span>
-            <div>
+          <li key={f.titulo}>
+            {/* React Bits "SpotlightCard": uma luz verde segue o cursor por cima do cartão */}
+            <SpotlightCard
+              className={styles.cartao}
+              spotlightColor="#22c55e"
+              intensity={0.16}
+              spotlightSize={220}
+            >
+              <span className={styles.icone}>
+                <Icone nome={f.icone} tamanho={24} />
+              </span>
               <h3>{f.titulo}</h3>
               <p>{f.texto}</p>
-            </div>
+            </SpotlightCard>
           </li>
         ))}
       </ul>

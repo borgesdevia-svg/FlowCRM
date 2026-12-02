@@ -3,8 +3,7 @@ import CabecalhoSeccao from "./CabecalhoSeccao";
 import styles from "./Vantagens.module.css";
 
 // Secção "Vantagens": porque é que uma equipa pequena escolhe o FlowCRM.
-// Alinhada como as outras secções: título centrado e as 4 razões lado a lado (2 x 2 no tablet,
-// uma por linha no telemóvel), sem cartões. Mesmo fundo do resto da página.
+// Grelha 2 x 2 separada por linhas finas (sem cartões nem caixas à volta dos ícones).
 // Só entram razões que as outras secções ainda não disseram.
 
 const vantagens = [
@@ -25,11 +24,11 @@ export default function Vantagens() {
       <ul className={styles.lista}>
         {vantagens.map((v) => (
           <li key={v.titulo}>
-            <span className={styles.icone}>
-              <Icone nome={v.icone} tamanho={24} />
-            </span>
-            <h3>{v.titulo}</h3>
-            <p>{v.texto}</p>
+            <Icone nome={v.icone} tamanho={22} />
+            <div>
+              <h3>{v.titulo}</h3>
+              <p>{v.texto}</p>
+            </div>
           </li>
         ))}
       </ul>

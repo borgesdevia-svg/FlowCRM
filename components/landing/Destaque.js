@@ -1,5 +1,7 @@
 import Link from "next/link";
 import styles from "./Destaque.module.css";
+import DestaqueFundo from "./DestaqueFundo";
+import DestaqueTitulo from "./DestaqueTitulo";
 
 // Secção de destaque: a primeira coisa que se vê na landing.
 // Tem de responder logo a "o que é isto?" e "para quem é?".
@@ -9,17 +11,16 @@ import styles from "./Destaque.module.css";
 export default function Destaque() {
   return (
     <section className={styles.destaque}>
+      <DestaqueFundo />
       <div className={styles.conteudo}>
-        <h1 className="entrar">
-          Todos os teus clientes, num só fluxo.
-        </h1>
+        <DestaqueTitulo texto="Todos os teus clientes, num só fluxo." />
 
-        <p className={`entrar ${styles.descricao}`} style={{ "--atraso": "100ms" }}>
+        <p className={`entrar ${styles.descricao}`} style={{ "--atraso": "700ms" }}>
           O CRM para pequenas equipas de vendas: clientes, negócios e contactos do site
           num só lugar.
         </p>
 
-        <div className={`entrar ${styles.botoes}`} style={{ "--atraso": "200ms" }}>
+        <div className={`entrar ${styles.botoes}`} style={{ "--atraso": "850ms" }}>
           <Link href="/#precos" className="botao">
             Escolher um plano
           </Link>

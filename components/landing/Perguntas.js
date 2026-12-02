@@ -51,7 +51,9 @@ export default function Perguntas() {
       <div className={styles.lista}>
         {perguntas.map((p) => (
           <details key={p.pergunta} className={styles.item}>
-            <summary>{p.pergunta}</summary>
+            <summary>
+              <span>{p.pergunta}</span>
+            </summary>
             <p>{p.resposta}</p>
           </details>
         ))}

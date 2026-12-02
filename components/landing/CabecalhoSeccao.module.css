@@ -29,3 +29,14 @@
   color: var(--cor-texto-suave);
   font-size: 1.05rem;
 }
+
+/* versão alinhada à esquerda: sem margens automáticas, título mais apertado */
+.esquerda {
+  margin: 0 0 32px;
+  text-align: left;
+}
+
+.esquerda h2 {
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}

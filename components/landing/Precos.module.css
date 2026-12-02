@@ -1,7 +1,7 @@
 .seccao {
   max-width: 960px;
   margin: 0 auto;
-  padding: 112px 16px 0;
+  padding: 144px 16px 0;
   scroll-margin-top: 64px;
 }
 
@@ -47,13 +47,14 @@
 }
 
 /* ---------- os dois planos: uma moldura, duas colunas ---------- */
+.moldura {
+  width: 100%;
+}
+
 .planos {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border: 1px solid var(--cor-contorno);
-  border-radius: 18px;
-  overflow: hidden;
-  background: var(--cor-fundo); /* o mesmo fundo escuro da página */
+  min-width: 0;
 }
 
 .plano {
@@ -68,7 +69,8 @@
 }
 
 .plano h3 {
-  font-size: 1.3rem;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
   margin-bottom: 6px;
 }
 
@@ -91,9 +93,9 @@
 
 .preco strong {
   font-family: var(--font-titulo);
-  font-size: 3.2rem;
+  font-size: 4rem;
   font-weight: 650;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.04em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
@@ -104,7 +106,7 @@
 
 .notaPreco {
   margin: 8px 0 24px;
-  color: var(--cor-texto-fraco);
+  color: var(--cor-texto-suave);
   font-size: 0.88rem;
 }
 
@@ -146,9 +148,11 @@
   color: var(--cor-destaque);
 }
 
-/* o que o plano não tem: ✗ e texto apagados (sem riscar, para se ler bem) */
+/* o que o plano não tem: ícone apagado e texto riscado (o texto mantém contraste ≥4,5:1) */
 .naoTem {
-  color: var(--cor-texto-fraco);
+  color: var(--cor-texto-suave);
+  text-decoration: line-through;
+  text-decoration-color: var(--cor-texto-fraco);
 }
 
 .itens .naoTem svg {
@@ -158,7 +162,11 @@
 /* telemóvel: um plano por baixo do outro */
 @media (max-width: 760px) {
   .seccao {
-    padding-top: 80px;
+    padding-top: 96px;
+  }
+
+  .preco strong {
+    font-size: 3.2rem;
   }
 
   .planos {
