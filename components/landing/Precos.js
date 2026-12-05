@@ -47,7 +47,7 @@ export default function Precos() {
         </button>
       </div>
 
-      {/* React Bits "BorderGlow": o contorno da moldura acende-se em verde perto do cursor */}
+      {/* React Bits "BorderGlow": o contorno da moldura gira sempre em verde à volta da moldura */}
       <BorderGlow
         className={styles.moldura}
         backgroundColor="#0f1115"
@@ -56,6 +56,8 @@ export default function Precos() {
         colors={["#22c55e", "#4ade80", "#15803d"]}
         glowRadius={28}
         fillOpacity={0.25}
+        orbit
+        orbitSeconds={8}
       >
       <div className={styles.planos}>
         {PLANOS.map((p) => (

@@ -78,6 +78,8 @@ const BorderGlow = ({
   glowIntensity = 1.0,
   coneSpread = 25,
   animated = false,
+  orbit = false,
+  orbitSeconds = 7,
   colors = ['#c084fc', '#f472b6', '#38bdf8'],
   fillOpacity = 0.5,
 }) => {
@@ -112,7 +114,7 @@ const BorderGlow = ({
 
   const handlePointerMove = useCallback((e) => {
     const card = cardRef.current;
-    if (!card) return;
+    if (!card || orbit) return;
 
     const rect = card.getBoundingClientRect();
     const x = e.clientX - rect.left;
@@ -123,7 +125,7 @@ const BorderGlow = ({
 
     card.style.setProperty('--edge-proximity', `${(edge * 100).toFixed(3)}`);
     card.style.setProperty('--cursor-angle', `${angle.toFixed(3)}deg`);
-  }, [getEdgeProximity, getCursorAngle]);
+  }, [getEdgeProximity, getCursorAngle, orbit]);
 
   useEffect(() => {
     if (!animated || !cardRef.current) return;
@@ -153,6 +155,39 @@ const BorderGlow = ({
     };
   }, [animated]);
 
+  // orbit: a linha gira sempre à volta da moldura, sem rato. Parada se o utilizador reduz movimento.
+  useEffect(() => {
+    if (!orbit || !cardRef.current) return;
+    const card = cardRef.current;
+    card.style.setProperty('--edge-proximity', '100');
+    card.style.setProperty('--cursor-angle', '45deg');
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let frame = 0;
+    let visivel = true;
+    const t0 = performance.now();
+    const tick = () => {
+      const a = (((performance.now() - t0) / (orbitSeconds * 1000)) * 360) % 360;
+      card.style.setProperty('--cursor-angle', `${a.toFixed(2)}deg`);
+      frame = requestAnimationFrame(tick);
+    };
+    // o loop só corre com a moldura visível e sem pedido de movimento reduzido
+    const atualizar = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      if (mq.matches) card.style.setProperty('--cursor-angle', '45deg');
+      else if (visivel) frame = requestAnimationFrame(tick);
+    };
+    const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; atualizar(); });
+    io.observe(card);
+    mq.addEventListener('change', atualizar);
+    atualizar();
+    return () => {
+      cancelAnimationFrame(frame);
+      io.disconnect();
+      mq.removeEventListener('change', atualizar);
+    };
+  }, [orbit, orbitSeconds]);
+
   const glowVars = buildGlowVars(glowColor, glowIntensity);
   const lightSurface = isLightColor(backgroundColor);
 
@@ -160,7 +195,7 @@ const BorderGlow = ({
     <div
       ref={cardRef}
       onPointerMove={handlePointerMove}
-      className={`border-glow-card${lightSurface ? ' border-glow-card--light' : ''} ${className}`}
+      className={`border-glow-card${lightSurface ? ' border-glow-card--light' : ''}${orbit ? ' border-glow-card--orbit' : ''} ${className}`}
       style={{
         '--card-bg': backgroundColor,
         '--edge-sensitivity': edgeSensitivity,
