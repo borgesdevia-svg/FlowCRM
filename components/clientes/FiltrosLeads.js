@@ -1,6 +1,7 @@
 "use client";
 // Filtros e vistas da lista de leads.
-//  - "Filtros" abre um painel com responsável (só admin), etiquetas, origem e datas de criação.
+//  - "Filtros" abre um painel com responsável (só admin), etiquetas, origem, datas de criação e
+//    os campos próprios da empresa do tipo escolha (migração 51).
 //    Ao aplicar, muda o URL (lib/filtrosLeads.js) e a página de servidor volta a pedir a lista.
 //  - Os filtros ligados aparecem como pastilhas com "×" para os tirar um a um.
 //  - Vistas: a combinação atual guarda-se com um nome (até 20 por pessoa) e volta-se a ela num clique.
@@ -23,13 +24,14 @@ import {
   MAX_NOME_VISTA,
 } from "@/lib/filtrosLeads";
 import { formatarData } from "@/lib/estados";
+import { lerFiltroCampos, opcoesDe, textoFiltroCampos } from "@/lib/camposLeads";
 import { guardarVista, apagarVista } from "@/lib/acoes/vistas";
 import styles from "./FiltrosLeads.module.css";
 
 // texto canónico dos filtros, para saber que vista está ativa
 const chaveFiltros = (f) => paramsDeFiltros(f).toString();
 
-export default function FiltrosLeads({ filtros, eAdmin, etiquetas, equipa, vistas }) {
+export default function FiltrosLeads({ filtros, eAdmin, etiquetas, equipa, vistas, campos = [] }) {
   const router = useRouter();
   const caminho = usePathname();
   const [aNavegar, navegar] = useTransition();
@@ -42,6 +44,7 @@ export default function FiltrosLeads({ filtros, eAdmin, etiquetas, equipa, vista
   const [origem, setOrigem] = useState(filtros.origem);
   const [desde, setDesde] = useState(filtros.desde);
   const [ate, setAte] = useState(filtros.ate);
+  const [cp, setCp] = useState(() => lerFiltroCampos(filtros.cp)); // { "<id do campo>": "<opção>" }
 
   // o URL mudou por fora (vista, pastilha, voltar atrás): o rascunho acompanha
   const atual = chaveFiltros(filtros);
@@ -53,6 +56,7 @@ export default function FiltrosLeads({ filtros, eAdmin, etiquetas, equipa, vista
     setOrigem(filtros.origem);
     setDesde(filtros.desde);
     setAte(filtros.ate);
+    setCp(lerFiltroCampos(filtros.cp));
   }
 
   const nExtra = contarFiltrosExtra(filtros);
@@ -60,12 +64,12 @@ export default function FiltrosLeads({ filtros, eAdmin, etiquetas, equipa, vista
 
   function aplicar(evento) {
     evento.preventDefault();
-    ir({ ...filtros, resp, et, origem, desde, ate });
+    ir({ ...filtros, resp, et, origem, desde, ate, cp: textoFiltroCampos(cp) });
     setAberto(false);
   }
 
   function limparTudo() {
-    ir({ ...filtros, resp: "", et: [], origem: "", desde: "", ate: "" });
+    ir({ ...filtros, resp: "", et: [], origem: "", desde: "", ate: "", cp: "" });
     setAberto(false);
   }
 
@@ -91,6 +95,13 @@ export default function FiltrosLeads({ filtros, eAdmin, etiquetas, equipa, vista
         ? `Criados desde ${formatarData(filtros.desde)}`
         : `Criados até ${formatarData(filtros.ate)}`;
     ligados.push({ chave: "datas", texto, tirar: { desde: "", ate: "" } });
+  }
+  const cpAtual = lerFiltroCampos(filtros.cp);
+  for (const [id, valor] of Object.entries(cpAtual)) {
+    const campo = campos.find((c) => c.id === id);
+    if (!campo) continue;
+    const { [id]: _tirado, ...resto } = cpAtual;
+    ligados.push({ chave: `cp-${id}`, texto: `${campo.nome}: ${valor}`, tirar: { cp: textoFiltroCampos(resto) } });
   }
 
   return (
@@ -155,6 +166,27 @@ export default function FiltrosLeads({ filtros, eAdmin, etiquetas, equipa, vista
                 ))}
               </select>
             </label>
+
+            {/* campos próprios da empresa do tipo escolha */}
+            {campos.map((c) => (
+              <label key={c.id} className={styles.campo}>
+                <span>{c.nome}</span>
+                <select
+                  value={cp[c.id] ?? ""}
+                  onChange={(e) => {
+                    const valor = e.target.value;
+                    setCp(({ [c.id]: _antes, ...resto }) => (valor ? { ...resto, [c.id]: valor } : resto));
+                  }}
+                >
+                  <option value="">Todos</option>
+                  {opcoesDe(c).map((o) => (
+                    <option key={o} value={o}>
+                      {o}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
 
             <fieldset className={styles.campo}>
               <legend>Criado entre</legend>

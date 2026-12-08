@@ -111,6 +111,14 @@
   background: var(--cor-estado-negociacao);
 }
 
+.ponto_lembrete_marcacao {
+  background: var(--cor-estado-ativo);
+}
+
+.ponto_seguimento {
+  background: var(--cor-estado-negociacao);
+}
+
 .textoLinha {
   flex: 1;
   min-width: 0;

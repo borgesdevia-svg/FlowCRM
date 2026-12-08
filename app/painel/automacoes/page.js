@@ -25,6 +25,17 @@ function frase(linha) {
       return { titulo: `Lead ${cliente} entregue`, detalhe: pessoa ? `a ${pessoa}` : null };
     case "cliente_parado":
       return { titulo: `${cliente} estava parado`, detalhe: pessoa ? `tarefa para ${pessoa}` : null };
+    case "lembrete_marcacao":
+      if (linha.estado === "enviado") return { titulo: `Lembrete da marcação enviado a ${cliente}`, detalhe: pessoa ? `pelo e-mail de ${pessoa}` : null };
+      return {
+        titulo: linha.estado === "erro" ? `O lembrete a ${cliente} não saiu` : `Lembrete da marcação de ${cliente}`,
+        detalhe: pessoa ? `tarefa para ${pessoa}` : null,
+      };
+    case "seguimento":
+      return {
+        titulo: `Seguimento de ${cliente}`,
+        detalhe: pessoa ? `tarefa ${linha.estado === "enviado" ? "e e-mail " : ""}para ${pessoa}` : null,
+      };
     default:
       return null;
   }
@@ -34,21 +45,39 @@ export default async function PaginaAutomacoes() {
   const { supabase, perfil, eAdmin, plano } = await obterSessao();
   if (!eAdmin) redirect("/painel");
 
-  const [{ data: config }, { data: roda }, { data: equipa }, { data: registo }] = await Promise.all([
+  const [{ data: config }, { data: roda }, { data: equipa }, { data: registo }, { data: modelos }] = await Promise.all([
     supabase.from("automacoes").select("*").eq("empresa_id", perfil.empresa_id).maybeSingle(),
     supabase.from("automacoes_distribuicao").select("perfil_id"),
     supabase.from("perfis").select("id, nome, papel").order("nome"),
     // o email de boas-vindas ainda não existe: as linhas "boas_vindas" ficam de fora
     supabase
       .from("automacoes_log")
-      .select("id, tipo, criado_em, cliente_id, clientes(nome), perfis(nome)")
+      .select("id, tipo, estado, criado_em, cliente_id, clientes(nome), perfis(nome)")
       .neq("tipo", "boas_vindas")
       .order("criado_em", { ascending: false })
       .limit(MOSTRAR_REGISTO),
+    // modelos de e-mail desta pessoa, para o e-mail do seguimento (o RLS só devolve os seus)
+    supabase.from("email_modelos").select("id, nome").order("nome"),
   ]);
 
   // empresa sem linha de configuração (não devia acontecer): valores por defeito
-  const valores = config ?? { tarefa_ligada: true, distribuir_ligada: false, parado_ligado: false, parado_dias: 7 };
+  const valores = {
+    tarefa_ligada: true,
+    distribuir_ligada: false,
+    parado_ligado: false,
+    parado_dias: 7,
+    lembrete_ligado: false,
+    seguimento_ligado: false,
+    seguimento_dias: 3,
+    seguimento_email: false,
+    seguimento_modelo_id: null,
+    ...config,
+  };
+  // o modelo escolhido pode ser de outro administrador (não aparece na lista desta pessoa)
+  const listaModelos = (modelos ?? []).map((m) => ({ id: m.id, nome: m.nome }));
+  if (valores.seguimento_modelo_id && !listaModelos.some((m) => m.id === valores.seguimento_modelo_id)) {
+    listaModelos.unshift({ id: valores.seguimento_modelo_id, nome: "Modelo escolhido por outro administrador" });
+  }
   const linhas = (registo ?? []).map((l) => ({ ...l, texto: frase(l) })).filter((l) => l.texto);
 
   return (
@@ -64,8 +93,8 @@ export default async function PaginaAutomacoes() {
         <AvisoPro
           compacto
           plano={plano}
-          titulo="As automações são do CRM Pro"
-          texto="Podes deixá-las configuradas, mas só começam a trabalhar quando a empresa tiver o CRM Pro."
+          titulo="Três destas automações são do CRM Pro"
+          texto="A tarefa para cada lead novo, a distribuição e o aviso de lead parado só trabalham com o CRM Pro. O lembrete das marcações e o seguimento sem resposta já funcionam no teu plano."
         />
       )}
 
@@ -77,9 +106,15 @@ export default async function PaginaAutomacoes() {
             distribuir_ligada: valores.distribuir_ligada,
             parado_ligado: valores.parado_ligado,
             parado_dias: valores.parado_dias,
+            lembrete_ligado: valores.lembrete_ligado,
+            seguimento_ligado: valores.seguimento_ligado,
+            seguimento_dias: valores.seguimento_dias,
+            seguimento_email: valores.seguimento_email,
+            seguimento_modelo_id: valores.seguimento_modelo_id ?? "",
             roda: (roda ?? []).map((r) => r.perfil_id),
           }}
           equipa={(equipa ?? []).map((p) => ({ id: p.id, nome: p.nome, admin: p.papel === "admin" }))}
+          modelos={listaModelos}
         />
 
         <div className={styles.colunaRegisto}>

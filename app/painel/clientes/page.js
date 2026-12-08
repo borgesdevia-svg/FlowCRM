@@ -9,6 +9,7 @@ import ListaLeads from "@/components/clientes/ListaLeads";
 import FiltrosLeads from "@/components/clientes/FiltrosLeads";
 import { obterOrdem } from "@/lib/ordemLeads";
 import { MAX_ETIQUETAS } from "@/lib/etiquetas";
+import { lerCamposLeads } from "@/lib/lerCamposLeads";
 import {
   argumentosRpc,
   contarFiltrosExtra,
@@ -60,8 +61,10 @@ export default async function PaginaClientes({ searchParams }) {
   // leads_filtrados (migração 48) aplica os filtros e deixa de fora os leads da Entrada;
   // é "security invoker", por isso o RLS de sempre aplica-se (o comercial só vê os seus).
   const ordemEscolhida = obterOrdem(filtros.ordem);
+  // campos próprios da empresa: os do tipo escolha filtram a lista (?cp=..., migração 51)
+  const definicoes = await lerCamposLeads(supabase);
   const consulta = supabase
-    .rpc("leads_filtrados", argumentosRpc(filtros, procura))
+    .rpc("leads_filtrados_campos", argumentosRpc(filtros, procura, { definicoes }))
     .select(
       "id, nome, email, telefone, estado, valor_previsto, origem, criado_em, perfis(nome), clientes_etiquetas(etiqueta_id)",
     )
@@ -77,7 +80,7 @@ export default async function PaginaClientes({ searchParams }) {
   const [{ data: clientes }, { data: resumo }, { data: etiquetas }, { data: equipa }, { data: vistas }] =
     await Promise.all([
       consulta,
-      supabase.rpc("resumo_leads", argumentosRpc(filtros, procura, { comEstado: false })),
+      supabase.rpc("resumo_leads_campos", argumentosRpc(filtros, procura, { comEstado: false, definicoes })),
       supabase.from("etiquetas").select("id, nome, cor").order("nome").limit(MAX_ETIQUETAS),
       eAdmin ? supabase.from("perfis").select("id, nome").order("nome") : Promise.resolve({ data: null }),
       supabase
@@ -197,6 +200,7 @@ export default async function PaginaClientes({ searchParams }) {
         etiquetas={etiquetas ?? []}
         equipa={membros}
         vistas={vistas ?? []}
+        campos={definicoes.filter((c) => c.tipo === "escolha")}
       />
 
       {/* a lista */}

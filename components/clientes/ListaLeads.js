@@ -3,7 +3,7 @@
 // A caixa de cada linha só SELECIONA (o mesmo padrão das Tarefas: components/tarefas/Selecao.js);
 // a caixa do cabeçalho seleciona todos os desta página. Com leads selecionados aparece uma
 // barra em baixo com: mudar fase, mudar responsável (só admin), pôr/tirar etiqueta,
-// exportar os selecionados e apagar (confirmação em dois toques).
+// exportar os selecionados, juntar (só com 2 selecionados: JanelaJuntar) e apagar (confirmação em dois toques).
 // Tudo é validado outra vez no servidor (lib/acoes/leadsMassa.js) e o RLS aplica-se.
 
 import Link from "next/link";
@@ -11,6 +11,7 @@ import { useEffect, useState, useTransition } from "react";
 import { useSelecao, Caixa } from "@/components/tarefas/Selecao";
 import Pastilhas from "@/components/clientes/Pastilhas";
 import JanelaMotivoPerda from "@/components/clientes/JanelaMotivoPerda";
+import JanelaJuntar from "@/components/clientes/JanelaJuntar";
 import { ESTADOS, obterEstado, formatarEuros, formatarData } from "@/lib/estados";
 import { formatarTelefone, linkTelefone } from "@/lib/texto";
 import { apagarLeads, etiquetarLeads, mudarFaseLeads, mudarResponsavelLeads } from "@/lib/acoes/leadsMassa";
@@ -157,6 +158,7 @@ function BarraLeads({ selecao, eAdmin, etiquetas, equipa }) {
   const [acaoAtual, setAcaoAtual] = useState(null);
   const [mensagem, setMensagem] = useState(null); // { texto, erro }
   const [pedirMotivo, setPedirMotivo] = useState(false); // janela do motivo de perda aberta
+  const [juntar, setJuntar] = useState(false); // janela "Juntar leads" aberta (só com 2 selecionados)
   const [pendente, iniciar] = useTransition();
 
   const { escolhidas, limpar } = selecao;
@@ -175,13 +177,13 @@ function BarraLeads({ selecao, eAdmin, etiquetas, equipa }) {
     if (n === 0) return;
     function tecla(e) {
       // com a janela do motivo aberta, o Esc é dela (fecha só a janela)
-      if (e.key !== "Escape" || pendente || pedirMotivo) return;
+      if (e.key !== "Escape" || pendente || pedirMotivo || juntar) return;
       if (aberto) setAberto(null);
       else limpar();
     }
     window.addEventListener("keydown", tecla);
     return () => window.removeEventListener("keydown", tecla);
-  }, [n, aberto, pendente, pedirMotivo, limpar]);
+  }, [n, aberto, pendente, pedirMotivo, juntar, limpar]);
 
   if (n === 0) {
     return mensagem ? (
@@ -235,6 +237,8 @@ function BarraLeads({ selecao, eAdmin, etiquetas, equipa }) {
           }}
         />
       )}
+      {/* Juntar: os dois leads lado a lado; ao juntar, abre a ficha do que fica */}
+      {juntar && n === 2 && <JanelaJuntar ids={ids} aoFechar={() => setJuntar(false)} />}
       {/* linha de cima: escolhas da ação aberta */}
       {aberto === "fase" && (
         <div className={barra.escolhas}>
@@ -418,6 +422,21 @@ function BarraLeads({ selecao, eAdmin, etiquetas, equipa }) {
           <a href={linkExportar} className={barra.acao} download>
             Exportar
           </a>
+          {n === 2 && (
+            <button
+              type="button"
+              className={barra.acao}
+              onClick={() => {
+                setAberto(null);
+                setMensagem(null);
+                setJuntar(true);
+              }}
+              disabled={pendente}
+              title="Juntar os dois leads num só"
+            >
+              Juntar
+            </button>
+          )}
 
           {aberto === "apagar" ? (
             <span className={barra.confirmar} role="group" aria-label={`Apagar ${leads1(n)}?`}>

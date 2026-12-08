@@ -4,6 +4,8 @@ import { obterSessao } from "@/lib/sessao";
 import { obterEstado, formatarData, formatarEuros } from "@/lib/estados";
 import FormCliente from "@/components/clientes/FormCliente";
 import BotaoApagarCliente from "@/components/clientes/BotaoApagarCliente";
+import BotaoJuntar from "@/components/clientes/BotaoJuntar";
+import { lerCamposLeads } from "@/lib/lerCamposLeads";
 import BotoesFase from "@/components/clientes/BotoesFase";
 import EtiquetasLead from "@/components/clientes/EtiquetasLead";
 import { MAX_ETIQUETAS } from "@/lib/etiquetas";
@@ -62,7 +64,7 @@ async function horasLivresDaEquipa(supabase, empresaId) {
 
 export default async function PaginaCliente({ params, searchParams }) {
   const { id } = await params;
-  const { historico = "", proposta = "", sec = "" } = await searchParams;
+  const { historico = "", proposta = "", sec = "", juntou = "" } = await searchParams;
   // quantos registos mostrar: número do URL, entre HISTORICO e MAX_HISTORICO
   const nHistorico = Math.min(MAX_HISTORICO, Math.max(HISTORICO, Number.parseInt(historico, 10) || HISTORICO));
   if (!eUuid(id)) notFound();
@@ -74,11 +76,14 @@ export default async function PaginaCliente({ params, searchParams }) {
   // perfis(nome) junta o nome do responsável.
   const { data: cliente } = await supabase
     .from("clientes")
-    .select("id, nome, email, telefone, estado, valor_previsto, responsavel_id, origem, respostas, criado_em, motivo_perda, motivo_perda_texto, perfis(nome)")
+    .select("id, nome, email, telefone, estado, valor_previsto, responsavel_id, origem, respostas, criado_em, motivo_perda, motivo_perda_texto, campos, perfis(nome)")
     .eq("id", id)
     .maybeSingle();
 
   if (!cliente) notFound();
+
+  // campos próprios da empresa (migração 51): pedido já, em paralelo com os de baixo
+  const pedidoCampos = lerCamposLeads(supabase);
 
   // As consultas seguintes não dependem umas das outras: fazemo-las ao mesmo tempo.
   //  - membros da equipa (só o admin precisa, para escolher o responsável)
@@ -158,6 +163,7 @@ export default async function PaginaCliente({ params, searchParams }) {
     supabase.from("etiquetas").select("id, nome, cor").order("nome").limit(MAX_ETIQUETAS),
     supabase.from("clientes_etiquetas").select("etiqueta_id").eq("cliente_id", id),
   ]);
+  const camposEmpresa = await pedidoCampos;
   const modelosEmail = modelosRes.data ?? [];
   const sincronizacao = sincRes.data
     ? { em: sincRes.data.sincronizada_em, erro: sincRes.data.erro_sincronizacao }
@@ -204,12 +210,22 @@ export default async function PaginaCliente({ params, searchParams }) {
         Leads
       </Link>
 
-      {duplicado && (
-        <p className={`alerta ${styles.avisoDuplicado}`} role="status">
-          Parece repetido: <Link href={`/painel/clientes/${duplicado.id}`}>{duplicado.nome}</Link> tem o mesmo{" "}
-          {duplicado.campo === "email" ? "email" : "telefone"}. Se for a mesma pessoa, junta as notas num deles e apaga o
-          outro.
+      {juntou && (
+        <p className="alerta alerta-sucesso" role="status">
+          Leads juntos. O histórico, as tarefas, os e-mails e os documentos estão todos aqui.
         </p>
+      )}
+
+      {duplicado && (
+        <div className={`alerta ${styles.avisoDuplicado}`} role="status">
+          <p>
+            Parece repetido: <Link href={`/painel/clientes/${duplicado.id}`}>{duplicado.nome}</Link> tem o mesmo{" "}
+            {duplicado.campo === "email" ? "email" : "telefone"}.
+            {/* os leads da Entrada (sem responsável) não se juntam: atribui-se primeiro */}
+            {cliente.responsavel_id ? " Se for a mesma pessoa, junta os dois." : " Atribui este lead para os poderes juntar."}
+          </p>
+          {cliente.responsavel_id && <BotaoJuntar id={cliente.id} outroId={duplicado.id} />}
+        </div>
       )}
 
       {/* ---------- cabeçalho grande do cliente ---------- */}
@@ -454,7 +470,7 @@ export default async function PaginaCliente({ params, searchParams }) {
               <header className={styles.topoCartao}>
                 <h2>Dados do lead</h2>
               </header>
-              <FormCliente cliente={cliente} membros={membros} />
+              <FormCliente cliente={cliente} membros={membros} campos={camposEmpresa} />
             </section>
             <div className={styles.coluna}>
                 {/* respostas às perguntas extra do formulário público (se o lead veio de lá) */}

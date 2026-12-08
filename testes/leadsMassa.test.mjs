@@ -109,6 +109,7 @@ test("lerFiltros: aceita os valores válidos (objeto ou URLSearchParams)", () =>
     desde: "2026-01-01",
     ate: "2026-01-31",
     ordem: "valor",
+    cp: "",
   };
   const obj = { q: " ana ", estado: "novo", resp: A, et: `${A},${B}`, origem: "formulario", desde: "2026-01-01", ate: "2026-01-31", ordem: "valor" };
   assert.deepEqual(lerFiltros(obj), esperado);
@@ -117,7 +118,7 @@ test("lerFiltros: aceita os valores válidos (objeto ou URLSearchParams)", () =>
 
 test("lerFiltros: ignora lixo sem dar erro", () => {
   const f = lerFiltros({ estado: "xpto", resp: "1", et: "a,b", origem: "site", desde: "2026-13-01", ordem: "recentes" });
-  assert.deepEqual(f, { q: "", estado: "", resp: "", et: [], origem: "", desde: "", ate: "", ordem: "" });
+  assert.deepEqual(f, { q: "", estado: "", resp: "", et: [], origem: "", desde: "", ate: "", ordem: "", cp: "" });
   assert.deepEqual(lerFiltros(undefined).et, []);
 });
 

@@ -3,6 +3,8 @@
 // Props:
 //  - cliente: dados atuais (só na edição; na criação vem vazio)
 //  - membros: lista da equipa para escolher o responsável (só o admin recebe)
+//  - campos: os campos próprios da empresa (migração 51, lib/camposLeads.js); os valores do lead
+//    vêm em cliente.campos
 //  - comPrevia: mostra ao lado uma pré-visualização do cartão (página "Novo cliente")
 //  - children: conteúdo extra por baixo da pré-visualização (ex.: uma dica)
 
@@ -14,9 +16,10 @@ import { ESTADOS, obterEstado, formatarEuros } from "@/lib/estados";
 import Icone from "@/components/Icone";
 import JanelaMotivoPerda from "./JanelaMotivoPerda";
 import { textoMotivo } from "@/lib/motivosPerda";
+import { MAX_TEXTO_CAMPO, nomeInput, opcoesDe, valorParaInput } from "@/lib/camposLeads";
 import styles from "./FormCliente.module.css";
 
-export default function FormCliente({ cliente = {}, membros = null, comPrevia = false, children }) {
+export default function FormCliente({ cliente = {}, membros = null, campos: camposProprios = [], comPrevia = false, children }) {
   const [estado, accao, pendente] = useActionState(guardarCliente, {});
   const erros = estado.erros ?? {};
   // depois de um erro mostramos o que a pessoa escreveu; senão, os dados do cliente
@@ -198,6 +201,25 @@ export default function FormCliente({ cliente = {}, membros = null, comPrevia = 
         </div>
       </fieldset>
 
+      {/* ---------- campos próprios da empresa (Configurações › Campos dos leads) ---------- */}
+      {camposProprios.length > 0 && (
+        <fieldset className={styles.grupo}>
+          <legend className={styles.tituloGrupo}>Mais dados</legend>
+          <div className={styles.duasColunas}>
+            {camposProprios.map((c) => (
+              <CampoProprio
+                key={c.id}
+                campo={c}
+                // depois de um erro, o que a pessoa escreveu; senão, o valor guardado no lead
+                valor={estado.valores ? (estado.valores.camposTexto?.[c.id] ?? "") : valorParaInput(c, cliente.campos?.[c.id])}
+                guardado={cliente.campos?.[c.id]}
+                erro={erros.campos?.[c.id]}
+              />
+            ))}
+          </div>
+        </fieldset>
+      )}
+
       <div className={styles.acoes}>
         <button type="submit" className="botao" disabled={pendente}>
           {pendente ? "A guardar..." : estado.duplicado ? "Guardar mesmo assim" : aEditar ? "Guardar alterações" : (
@@ -274,5 +296,44 @@ export default function FormCliente({ cliente = {}, membros = null, comPrevia = 
         {children}
       </aside>
     </form>
+  );
+}
+
+// ---------- um campo próprio, conforme o tipo ----------
+function CampoProprio({ campo, valor, guardado, erro }) {
+  const id = nomeInput(campo.id);
+  const comum = { id, name: id, defaultValue: valor, "aria-invalid": !!erro, required: campo.obrigatorio };
+  // numa escolha, uma opção que saiu da lista continua a aparecer se for a do lead
+  const opcoes = opcoesDe(campo);
+  const opcaoAntiga = campo.tipo === "escolha" && typeof guardado === "string" && !opcoes.includes(guardado) ? guardado : null;
+
+  return (
+    <div className="campo">
+      <label htmlFor={id}>
+        {campo.nome} {!campo.obrigatorio && <span className={styles.opcional}>opcional</span>}
+      </label>
+      {campo.tipo === "texto" && <input {...comum} maxLength={MAX_TEXTO_CAMPO} />}
+      {campo.tipo === "numero" && <input {...comum} inputMode="decimal" placeholder="0" />}
+      {campo.tipo === "data" && <input {...comum} type="date" />}
+      {campo.tipo === "escolha" && (
+        <select {...comum}>
+          <option value="">—</option>
+          {opcaoAntiga && <option value={opcaoAntiga}>{opcaoAntiga} (já não está na lista)</option>}
+          {opcoes.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      )}
+      {campo.tipo === "sim_nao" && (
+        <select {...comum}>
+          <option value="">—</option>
+          <option value="sim">Sim</option>
+          <option value="nao">Não</option>
+        </select>
+      )}
+      {erro && <p className="erro-campo">{erro}</p>}
+    </div>
   );
 }

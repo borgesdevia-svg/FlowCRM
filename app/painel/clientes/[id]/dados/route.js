@@ -1,6 +1,7 @@
 import { obterSessao } from "@/lib/sessao";
 import { eUuid } from "@/lib/validacao";
 import { obterEstado } from "@/lib/estados";
+import { textoValor } from "@/lib/camposLeads";
 
 // ROUTE HANDLER: GET /painel/clientes/<id>/dados
 // Descarrega num ficheiro JSON tudo o que o CRM guarda sobre UM lead (direito de acesso do RGPD:
@@ -17,12 +18,12 @@ export async function GET(request, { params }) {
 
   const { data: lead } = await supabase
     .from("clientes")
-    .select("id, nome, email, telefone, estado, valor_previsto, origem, respostas, criado_em, perfis(nome)")
+    .select("id, nome, email, telefone, estado, valor_previsto, origem, respostas, campos, criado_em, perfis(nome)")
     .eq("id", id)
     .maybeSingle();
   if (!lead) return new Response("Lead não encontrado.", { status: 404 });
 
-  const [{ data: historico }, { data: tarefas }, { data: propostas }, { data: documentos }] = await Promise.all([
+  const [{ data: historico }, { data: tarefas }, { data: propostas }, { data: documentos }, { data: definicoes }] = await Promise.all([
     supabase.from("interacoes").select("tipo, nota, criado_em").eq("cliente_id", id).order("criado_em").limit(5000),
     supabase.from("tarefas").select("titulo, data_limite, concluida, criado_em").eq("cliente_id", id).order("criado_em").limit(5000),
     supabase
@@ -33,7 +34,15 @@ export async function GET(request, { params }) {
       .limit(500),
     // só a lista (nome, categoria, data); os ficheiros abrem-se na ficha do lead
     supabase.from("documentos").select("nome, categoria, tamanho, criado_em").eq("cliente_id", id).order("criado_em").limit(5000),
+    // todos os campos próprios da empresa, também os apagados (o lead pode ter valores guardados neles)
+    supabase.from("campos_leads").select("id, nome, tipo").order("ordem").limit(200),
   ]);
+  // campos próprios (migração 51): { "Nome do campo": "valor" }
+  const camposProprios = {};
+  for (const d of definicoes ?? []) {
+    const texto = textoValor(d, lead.campos?.[d.id]);
+    if (texto) camposProprios[d.nome in camposProprios ? `${d.nome} (antigo)` : d.nome] = texto;
+  }
 
   const dados = {
     exportado_em: new Date().toISOString(),
@@ -48,6 +57,7 @@ export async function GET(request, { params }) {
       criado_em: lead.criado_em,
     },
     respostas_formulario: lead.respostas ?? [],
+    campos_proprios: camposProprios,
     historico: (historico ?? []).map(semIds),
     tarefas: (tarefas ?? []).map(semIds),
     propostas: (propostas ?? []).map(semIds),

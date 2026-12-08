@@ -172,6 +172,54 @@
   text-align: center;
 }
 
+/* ---------- seguimento: e-mail e modelo ---------- */
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.opcao input {
+  accent-color: var(--cor-destaque);
+}
+
+.modelo {
+  margin-top: 12px;
+  padding-left: 26px;
+}
+
+.modelo[hidden] {
+  display: none;
+}
+
+.campoModelo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 320px;
+  font-size: 0.88rem;
+  color: var(--cor-texto-suave);
+}
+
+.escolha {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--cor-contorno);
+  background: var(--cor-fundo);
+  color: var(--cor-texto);
+  font: inherit;
+}
+
+.nota {
+  margin-top: 8px;
+  color: var(--cor-texto-fraco);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
 /* ---------- guardar ---------- */
 .rodape {
   display: flex;
