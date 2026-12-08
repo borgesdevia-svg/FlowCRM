@@ -15,7 +15,7 @@ import styles from "../formulario/personalizar.module.css";
 // logótipo (menu e formulário), claro ou escuro, gráfico do Início, nome/ordem dos itens do menu
 // e os campos próprios dos leads (migração 51).
 // Com a app da Meta configurada (variáveis META_*), também as páginas do Facebook ligadas
-// para os leads dos anúncios (migração 55, GUIA-META-LEADS.md); sem elas o cartão não aparece.
+// para os leads dos anúncios (migração 55, GUIA-META-LEADS.md); sem elas o cartão aparece com «Ainda não funcional».
 export const metadata = { title: "Configurações · FlowCRM" };
 
 // cartão dos anúncios da Meta: páginas ligadas (o RLS só deixa ler as colunas sem o token),
@@ -72,8 +72,8 @@ export default async function PaginaConfiguracoes({ searchParams }) {
       {/* ---------- campos próprios dos leads ---------- */}
       <GerirCampos campos={campos} />
 
-      {/* ---------- leads dos anúncios do Facebook e Instagram (só com a app da Meta configurada) ---------- */}
-      {meta && <AnunciosMeta {...meta} aviso={avisoMeta} />}
+      {/* ---------- leads dos anúncios do Facebook e Instagram (sem a app da Meta: «Ainda não funcional») ---------- */}
+      {meta ? <AnunciosMeta {...meta} aviso={avisoMeta} /> : <AnunciosMeta indisponivel />}
     </div>
   );
 }

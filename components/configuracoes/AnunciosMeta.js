@@ -149,7 +149,23 @@ function EscolherPaginas({ porEscolher }) {
   );
 }
 
-export default function AnunciosMeta({ paginas, porEscolher, aviso, aEspera }) {
+export default function AnunciosMeta({ paginas = [], porEscolher, aviso, aEspera, indisponivel = false }) {
+  // sem as variáveis META_*: o cartão aparece, mas sem botões nem chamadas a /api/meta/*
+  if (indisponivel) {
+    return (
+      <section id="anuncios-meta" className={base.cartao} aria-labelledby="t-meta">
+        <header className={base.topo}>
+          <div>
+            <h2 id="t-meta">
+              Anúncios do Facebook e Instagram <span className={styles.naoFuncional}>Ainda não funcional</span>
+            </h2>
+            <p>A ligação aos anúncios do Facebook e Instagram ainda está a ser preparada.</p>
+          </div>
+        </header>
+      </section>
+    );
+  }
+
   return (
     <section id="anuncios-meta" className={base.cartao} aria-labelledby="t-meta">
       <header className={base.topo}>

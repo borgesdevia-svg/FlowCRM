@@ -3,7 +3,7 @@ import styles from "./Rodape.module.css";
 import SimboloLogo from "@/components/SimboloLogo";
 
 // Rodapé das páginas públicas: marca, colunas de links e informação legal.
-// O email de contacto (contacto@flowcrm.pt) foi retirado a 2026-12-01: o domínio não é nosso.
+const EMAIL_CONTACTO = "flowcrm.suporte@gmail.com";
 
 const colunas = [
   {
@@ -47,6 +47,9 @@ export default function Rodape() {
             </span>
           </Link>
           <p>Gestão de clientes e vendas para pequenas equipas comerciais.</p>
+          <a href={`mailto:${EMAIL_CONTACTO}`} className={styles.contacto}>
+            {EMAIL_CONTACTO}
+          </a>
         </div>
 
         {colunas.map((coluna) => (
