@@ -52,7 +52,7 @@ export async function GET(request, { params }) {
       telefone: lead.telefone,
       estado: obterEstado(lead.estado).texto,
       valor_previsto: lead.valor_previsto,
-      origem: lead.origem === "formulario" ? "Formulário público" : "Adicionado à mão",
+      origem: lead.origem === "formulario" ? "Formulário público" : lead.origem === "anuncio" ? "Anúncio (Facebook/Instagram)" : "Adicionado à mão",
       responsavel: lead.perfis?.nome ?? null,
       criado_em: lead.criado_em,
     },

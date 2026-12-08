@@ -72,7 +72,7 @@ export async function GET(request) {
     obterEstado(c.estado).texto,
     numeroCsv(c.valor_previsto),
     c.perfis?.nome ?? "Por atribuir",
-    c.origem === "formulario" ? "Formulário" : "Manual",
+    c.origem === "formulario" ? "Formulário" : c.origem === "anuncio" ? "Anúncio" : "Manual",
     (c.clientes_etiquetas ?? [])
       .map((ce) => ce.etiquetas?.nome)
       .filter(Boolean)

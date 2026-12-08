@@ -115,7 +115,7 @@ export default async function PaginaCliente({ params, searchParams }) {
       .limit(20),
     // de onde veio (?de=instagram, migração 35). Pedido à parte: antes da migração a coluna
     // não existe, vem um erro e a ficha mostra-se na mesma, só sem o sítio.
-    cliente.origem === "formulario"
+    cliente.origem === "formulario" || cliente.origem === "anuncio"
       ? supabase.from("clientes").select("canal").eq("id", id).maybeSingle()
       : Promise.resolve({ data: null }),
     // próximas reuniões marcadas online (/m/<slug>, migração 36)
@@ -243,7 +243,9 @@ export default async function PaginaCliente({ params, searchParams }) {
               </p>
             )}
             <p className={styles.meta}>
-              {cliente.origem !== "formulario"
+              {cliente.origem === "anuncio"
+                ? `Chegou por um anúncio${canal ? ` do ${canal}` : ""}`
+                : cliente.origem !== "formulario"
                 ? "Adicionado à mão"
                 : canalRes.data?.canal === "marcacoes"
                   ? "Chegou pelas marcações online"

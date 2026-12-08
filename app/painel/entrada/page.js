@@ -20,6 +20,7 @@ const MOSTRAR = 100;
 function textoOrigem(origem, canal) {
   if (canal === "marcacoes") return "Marcação online";
   if (origem === "formulario") return canal ? `Formulário (${nomeCanal(canal)})` : "Formulário";
+  if (origem === "anuncio") return canal ? `Anúncio (${nomeCanal(canal)})` : "Anúncio";
   return "Adicionado à mão";
 }
 

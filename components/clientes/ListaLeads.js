@@ -81,6 +81,7 @@ export default function ListaLeads({ leads, eAdmin, etiquetas, equipa, vazio = n
                             {/* o email fica num span próprio: assim pode partir se for muito comprido */}
                             <span className={styles.email}>{c.email ?? "Sem email"}</span>
                             {c.origem === "formulario" && <em className={styles.origem}>Formulário</em>}
+                            {c.origem === "anuncio" && <em className={styles.origem}>Anúncio</em>}
                           </small>
                           <Pastilhas
                             etiquetas={etiquetas}

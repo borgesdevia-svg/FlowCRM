@@ -5,18 +5,43 @@ import EditorAparencia from "@/components/configuracoes/EditorAparencia";
 import FormLogo from "@/components/personalizar/FormLogo";
 import GerirCampos from "@/components/configuracoes/GerirCampos";
 import { lerCamposLeads } from "@/lib/lerCamposLeads";
+import AnunciosMeta from "@/components/configuracoes/AnunciosMeta";
+import { metaConfigurada } from "@/lib/meta";
+import { paginasPorEscolher } from "@/lib/metaServidor";
 import { COOKIE_MODO, comModoPessoal } from "@/lib/aparencia";
 import styles from "../formulario/personalizar.module.css";
 
 // Rota /painel/configuracoes — o administrador escolhe o aspeto do CRM para toda a empresa:
 // logótipo (menu e formulário), claro ou escuro, gráfico do Início, nome/ordem dos itens do menu
 // e os campos próprios dos leads (migração 51).
+// Com a app da Meta configurada (variáveis META_*), também as páginas do Facebook ligadas
+// para os leads dos anúncios (migração 55, GUIA-META-LEADS.md); sem elas o cartão não aparece.
 export const metadata = { title: "Configurações · FlowCRM" };
 
-export default async function PaginaConfiguracoes() {
-  const { supabase, eAdmin, plano, empresa } = await obterSessao();
+// cartão dos anúncios da Meta: páginas ligadas (o RLS só deixa ler as colunas sem o token),
+// leads à espera de nova tentativa e, depois do Facebook Login, as páginas para escolher
+async function dadosMeta(supabase, perfil, aviso) {
+  const [{ data: paginas }, { count: aEspera }] = await Promise.all([
+    supabase.from("meta_paginas").select("id, nome, ultimo_lead_em, erro").order("ligada_em"),
+    supabase.from("meta_leadgens").select("id", { count: "exact", head: true }).eq("estado", "falhou"),
+  ]);
+  let porEscolher = null;
+  if (aviso === "escolher") {
+    try {
+      porEscolher = await paginasPorEscolher(perfil); // null = já não há ligação a meio
+    } catch {
+      porEscolher = false;
+    }
+  }
+  return { paginas: paginas ?? [], aEspera: aEspera ?? 0, porEscolher };
+}
+
+export default async function PaginaConfiguracoes({ searchParams }) {
+  const { supabase, eAdmin, plano, empresa, perfil } = await obterSessao();
   if (!eAdmin) redirect("/painel");
   const campos = await lerCamposLeads(supabase);
+  const avisoMeta = String((await searchParams)?.meta ?? "");
+  const meta = metaConfigurada() ? await dadosMeta(supabase, perfil, avisoMeta) : null;
 
   // mostra o modo que esta pessoa está a ver (o botão sol/lua passa à frente do da empresa)
   const aparencia = comModoPessoal(await obterAparencia(), (await cookies()).get(COOKIE_MODO)?.value);
@@ -46,6 +71,9 @@ export default async function PaginaConfiguracoes() {
 
       {/* ---------- campos próprios dos leads ---------- */}
       <GerirCampos campos={campos} />
+
+      {/* ---------- leads dos anúncios do Facebook e Instagram (só com a app da Meta configurada) ---------- */}
+      {meta && <AnunciosMeta {...meta} aviso={avisoMeta} />}
     </div>
   );
 }

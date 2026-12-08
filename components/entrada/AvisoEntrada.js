@@ -22,7 +22,8 @@ const FECHAR_SOZINHO = 20 * 1000;
 // texto e link de cada aviso
 function conteudo(l) {
   if (l.meu) return { texto: "Ficou para ti.", link: `/painel/clientes/${l.id}`, botao: "Abrir o lead" };
-  const origem = l.origem === "formulario" ? "Chegou pelo formulário" : "Chegou agora";
+  const origem =
+    l.origem === "formulario" ? "Chegou pelo formulário" : l.origem === "anuncio" ? "Chegou por um anúncio" : "Chegou agora";
   return { texto: `${origem}. Está na Entrada à espera de ser aceite.`, link: "/painel/entrada", botao: "Abrir a Entrada" };
 }
 

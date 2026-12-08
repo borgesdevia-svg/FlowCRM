@@ -8,6 +8,8 @@ import { Separadores, Painel } from "@/components/Separadores";
 import { obterContaEmail } from "@/lib/email/conta";
 import BlocoChave from "@/components/conta/BlocoChave";
 import InterruptorAvisos from "@/components/conta/InterruptorAvisos";
+import CartaoGoogle from "@/components/conta/CartaoGoogle";
+import { googleConfigurado } from "@/lib/google/calendario";
 import Icone from "@/components/Icone";
 import styles from "./conta.module.css";
 
@@ -51,6 +53,13 @@ export default async function PaginaConta({ searchParams }) {
       obterContaEmail(perfil.id), // conta de e-mail ligada (sem a password)
     ]);
   const utilizador = auth?.user;
+
+  // Google Calendar: só quando a app tem as variáveis (senão o cartão nem aparece).
+  // O RLS e os grants só deixam ler a MINHA ligação, e nunca a coluna do token.
+  const comGoogle = googleConfigurado();
+  const { data: contaGoogle } = comGoogle
+    ? await supabase.from("google_contas").select("email, estado, erro").eq("perfil_id", perfil.id).maybeSingle()
+    : { data: null };
 
   const papel = eDono ? "Dono" : eAdmin ? "Administrador" : "Comercial";
 
@@ -134,6 +143,20 @@ export default async function PaginaConta({ searchParams }) {
                 </div>
                 <FormContaEmail conta={contaEmail} nomePessoa={perfil.nome} />
               </section>
+
+              {comGoogle && (
+                <section className={styles.cartao} aria-labelledby="t-google" id="google">
+                  <div className={styles.topoCartao}>
+                    <h2 id="t-google">Google Calendar</h2>
+                    <p>As tuas reuniões com leads vão sozinhas para o teu Google Calendar.</p>
+                  </div>
+                  <CartaoGoogle
+                    conta={contaGoogle}
+                    retorno={typeof parametros.google === "string" ? parametros.google : null}
+                    motivo={typeof parametros.motivo === "string" ? parametros.motivo : null}
+                  />
+                </section>
+              )}
             </div>
           </div>
         </Painel>

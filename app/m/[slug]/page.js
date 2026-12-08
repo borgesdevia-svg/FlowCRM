@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { eSlug } from "@/lib/validacao";
 import { criarClienteServidor } from "@/lib/supabase/servidor";
 import { criarClienteAdmin } from "@/lib/supabase/admin";
+import { ocupadosDaEmpresa } from "@/lib/google/ocupados";
 import { TEXTOS_MARCACOES, diasComHorarios, normalizarConfig } from "@/lib/marcacoes";
 import CartaoFormulario, { CenaFormulario } from "@/components/formulario/CartaoFormulario";
 import EscolherHorario from "@/components/marcacoes/EscolherHorario";
@@ -40,8 +41,11 @@ const obterMarcacoes = cache(async function obterMarcacoes(slug) {
     .gte("fim", new Date(agora).toISOString())
     .lte("inicio", new Date(agora + (config.dias_frente + 2) * 86400000).toISOString())
     .limit(5000);
+  // horas ocupadas no Google Calendar do dono da empresa (se ligado; cache de 90 s por empresa).
+  // Se a Google falhar, devolve [] e as horas aparecem como sempre.
+  const ocupadosGoogle = await ocupadosDaEmpresa(empresa.id);
 
-  return { formulario, config, dias: diasComHorarios({ config, ocupados: ocupados ?? [], agora }) };
+  return { formulario, config, dias: diasComHorarios({ config, ocupados: [...(ocupados ?? []), ...ocupadosGoogle], agora }) };
 });
 
 export async function generateMetadata({ params }) {
