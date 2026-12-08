@@ -535,3 +535,58 @@ a.botaoPagina:hover {
     border-color: rgb(var(--rgb-destaque) / 0.4);
   }
 }
+
+/* ---------- seleção de leads (ações em massa: components/clientes/ListaLeads.js) ---------- */
+.colCaixa {
+  position: relative;
+  width: 1%;
+  padding-right: 0 !important;
+}
+
+/* a caixa fica por cima do link que ocupa a linha toda */
+.colCaixa input {
+  position: relative;
+  z-index: 1;
+  display: grid;
+}
+
+/* "alguns selecionados" no cabeçalho: um traço dentro da caixa */
+.caixaParcial {
+  position: absolute;
+  left: 22px;
+  bottom: 10px;
+  width: 8px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--cor-destaque);
+  pointer-events: none;
+}
+
+.tabela tbody tr.linhaEscolhida td {
+  background: rgb(var(--rgb-destaque) / 0.07);
+  border-color: rgb(var(--rgb-destaque) / 0.3);
+}
+
+/* etiquetas do lead, por baixo do email */
+.etiquetasLinha {
+  margin-top: 4px;
+}
+
+/* espaço no fim da lista para a barra flutuante não tapar a última linha */
+.bloco:has(input:checked) {
+  margin-bottom: 96px;
+}
+
+@media (max-width: 560px) {
+  .colCaixa {
+    padding-left: 12px !important;
+  }
+
+  .caixaParcial {
+    left: 17px;
+  }
+
+  .bloco:has(input:checked) {
+    margin-bottom: 150px;
+  }
+}

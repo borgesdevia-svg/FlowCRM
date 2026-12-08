@@ -1,0 +1,109 @@
+/* etiquetas na ficha do lead */
+.etiquetas {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border: 1px dashed var(--cor-contorno);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.botao:hover,
+.botao[aria-expanded="true"] {
+  color: var(--cor-destaque);
+  border-color: rgb(var(--rgb-destaque) / 0.45);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  width: min(260px, calc(100vw - 48px));
+  max-height: 320px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--cor-contorno);
+  background: var(--cor-elevado);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  animation: abrir 0.18s var(--ease-out);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu {
+    animation: none;
+  }
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 8px;
+  border-radius: 7px;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.opcao:hover {
+  background: rgb(var(--rgb-tinta) / 0.06);
+}
+
+.opcao input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--cor-destaque);
+}
+
+.bolinha {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--cor-etiqueta);
+}
+
+.nome {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.estado {
+  padding: 6px 8px 2px;
+  border-top: 1px solid var(--cor-contorno);
+  margin-top: 4px;
+  color: var(--cor-texto-fraco);
+  font-size: 0.76rem;
+}
+
+.erro {
+  flex-basis: 100%;
+  color: var(--cor-perigo-texto);
+  font-size: 0.82rem;
+}

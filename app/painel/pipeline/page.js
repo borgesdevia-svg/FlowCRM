@@ -60,7 +60,7 @@ export default async function PaginaPipeline({ searchParams }) {
 
   // um cartão de cliente (usado nos visíveis e nos que abrem em "Mostrar mais")
   const cartao = (c) => (
-    <CartaoArrastavel key={c.id} id={c.id} estado={c.estado} className={styles.cartao}>
+    <CartaoArrastavel key={c.id} id={c.id} estado={c.estado} nome={c.nome} className={styles.cartao}>
       <div className={styles.linhaNome}>
         {/* draggable={false}: ao agarrar no nome, arrasta-se o cartão e não o link */}
         <Link href={`/painel/clientes/${c.id}`} className={styles.nome} draggable={false}>

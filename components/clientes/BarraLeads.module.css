@@ -1,0 +1,278 @@
+/* Barra das ações em massa da lista de leads: flutua no fundo do ecrã enquanto há
+   leads selecionados (a lista pode ter 50 linhas, assim fica sempre à mão). */
+.flutuante {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid var(--cor-contorno);
+  background: var(--cor-elevado);
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35), 0 2px 8px rgba(0, 0, 0, 0.2);
+  transform: translateX(-50%);
+  animation: subir 0.25s var(--ease-out);
+}
+
+@keyframes subir {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flutuante,
+  .resultado {
+    animation: none;
+  }
+}
+
+.principal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+
+.contagem {
+  padding: 0 6px 0 8px;
+  color: var(--cor-texto);
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+/* botões de texto da barra */
+.acao,
+.acaoAberta,
+.apagar,
+.apagarSim,
+.fechar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.acao:hover,
+.fechar:hover {
+  background: rgb(var(--rgb-tinta) / 0.07);
+  color: var(--cor-texto);
+}
+
+.acaoAberta {
+  background: rgb(var(--rgb-destaque) / 0.14);
+  color: var(--cor-destaque);
+}
+
+.apagar {
+  color: var(--cor-perigo-texto);
+}
+
+.apagar:hover {
+  background: rgba(248, 113, 113, 0.1);
+}
+
+.apagarSim {
+  background: #dc2626;
+  color: #fff;
+}
+
+.apagarSim:hover {
+  background: #b91c1c;
+}
+
+.confirmar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.fechar {
+  padding: 8px;
+  color: var(--cor-texto-fraco);
+}
+
+.acao:focus-visible,
+.acaoAberta:focus-visible,
+.apagar:focus-visible,
+.apagarSim:focus-visible,
+.fechar:focus-visible,
+.opcao:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+.flutuante button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+/* linha de cima: as escolhas da ação aberta */
+.escolhas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 8px 8px;
+  border-bottom: 1px solid var(--cor-contorno);
+  animation: abrir 0.2s var(--ease-out);
+}
+
+@keyframes abrir {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+.pergunta {
+  margin-right: 4px;
+  color: var(--cor-texto-suave);
+  font-size: 0.86rem;
+}
+
+/* fases: pastilha com a bolinha da cor da fase */
+.opcao {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border: 1px solid color-mix(in srgb, var(--cor) 35%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cor) 12%, transparent);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.opcao:hover {
+  background: color-mix(in srgb, var(--cor) 24%, transparent);
+}
+
+.opcao i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--cor);
+}
+
+.lista {
+  min-width: 0;
+  max-width: 220px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-contorno);
+  background: rgb(var(--rgb-tinta) / 0.05);
+  color: var(--cor-texto);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.lista:focus {
+  outline: none;
+  border-color: var(--cor-destaque);
+}
+
+.escolhas :global(.botao).botao {
+  padding: 7px 14px;
+  font-size: 0.86rem;
+}
+
+/* mensagem do resultado ("3 leads passaram para Ativo.") */
+.resultado {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  max-width: calc(100vw - 24px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--cor-contorno);
+  background: var(--cor-elevado);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  color: var(--cor-texto);
+  font-size: 0.9rem;
+  transform: translateX(-50%);
+  animation: subir 0.25s var(--ease-out);
+}
+
+.resultadoErro {
+  color: var(--cor-perigo-texto);
+}
+
+/* o erro aparece dentro da barra (a seleção mantém-se para tentar outra vez) */
+.dentro {
+  position: static;
+  max-width: none;
+  padding: 2px 8px;
+  border: none;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 0.86rem;
+  transform: none;
+  animation: none;
+}
+
+/* telemóvel: a barra ocupa a largura toda e os botões partem em linhas */
+@media (max-width: 560px) {
+  .flutuante {
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-width: none;
+    transform: none;
+    animation-name: subirTelemovel;
+  }
+
+  @keyframes subirTelemovel {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  .principal {
+    justify-content: space-between;
+  }
+
+  .acao,
+  .acaoAberta,
+  .apagar,
+  .apagarSim {
+    padding: 8px 10px;
+  }
+
+  .lista {
+    flex: 1 1 140px;
+    max-width: none;
+  }
+}

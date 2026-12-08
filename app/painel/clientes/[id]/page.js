@@ -5,6 +5,8 @@ import { obterEstado, formatarData, formatarEuros } from "@/lib/estados";
 import FormCliente from "@/components/clientes/FormCliente";
 import BotaoApagarCliente from "@/components/clientes/BotaoApagarCliente";
 import BotoesFase from "@/components/clientes/BotoesFase";
+import EtiquetasLead from "@/components/clientes/EtiquetasLead";
+import { MAX_ETIQUETAS } from "@/lib/etiquetas";
 import Historico from "@/components/clientes/Historico";
 import FormTarefa from "@/components/tarefas/FormTarefa";
 import ListaTarefas from "@/components/tarefas/ListaTarefas";
@@ -16,6 +18,7 @@ import ListaPropostas from "@/components/propostas/ListaPropostas";
 import Documentos from "@/components/clientes/Documentos";
 import { EtiquetaPro } from "@/components/painel/AvisoPro";
 import { formatarTelefone, linkTelefone } from "@/lib/texto";
+import { textoMotivo } from "@/lib/motivosPerda";
 import { tempoRelativo } from "@/lib/datas";
 import { eEmail, eUuid } from "@/lib/validacao";
 import { nomeCanal } from "@/lib/canais";
@@ -71,7 +74,7 @@ export default async function PaginaCliente({ params, searchParams }) {
   // perfis(nome) junta o nome do responsável.
   const { data: cliente } = await supabase
     .from("clientes")
-    .select("id, nome, email, telefone, estado, valor_previsto, responsavel_id, origem, respostas, criado_em, perfis(nome)")
+    .select("id, nome, email, telefone, estado, valor_previsto, responsavel_id, origem, respostas, criado_em, motivo_perda, motivo_perda_texto, perfis(nome)")
     .eq("id", id)
     .maybeSingle();
 
@@ -88,7 +91,7 @@ export default async function PaginaCliente({ params, searchParams }) {
       .select("id, cliente_id, responsavel_id, titulo, data_limite, concluida", { count: "exact" })
       .eq("cliente_id", id)
       .eq("concluida", concluida);
-  const [membrosRes, { data: interacoes, count: totalHistorico }, porFazerRes, feitasRes, propostasRes, canalRes, marcacoesRes, documentosRes, espacoRes, emailsRes, contaRes, modelosRes, sincRes] = await Promise.all([
+  const [membrosRes, { data: interacoes, count: totalHistorico }, porFazerRes, feitasRes, propostasRes, canalRes, marcacoesRes, documentosRes, espacoRes, emailsRes, contaRes, modelosRes, sincRes, etiquetasRes, etiquetasLeadRes] = await Promise.all([
     eAdmin ? supabase.from("perfis").select("id, nome").order("nome") : Promise.resolve({ data: null }),
     supabase
       .from("interacoes")
@@ -151,6 +154,9 @@ export default async function PaginaCliente({ params, searchParams }) {
       .select("sincronizada_em, erro_sincronizacao")
       .eq("perfil_id", perfil.id)
       .maybeSingle(),
+    // etiquetas da empresa e as deste lead (migração 48)
+    supabase.from("etiquetas").select("id, nome, cor").order("nome").limit(MAX_ETIQUETAS),
+    supabase.from("clientes_etiquetas").select("etiqueta_id").eq("cliente_id", id),
   ]);
   const modelosEmail = modelosRes.data ?? [];
   const sincronizacao = sincRes.data
@@ -214,6 +220,12 @@ export default async function PaginaCliente({ params, searchParams }) {
               <h1>{cliente.nome}</h1>
               <span className={styles.etiquetaEstado}>{est.texto}</span>
             </div>
+            {/* porque se perdeu (migração 49); os perdidos antigos não têm motivo */}
+            {cliente.estado === "perdido" && (
+              <p className={styles.motivoPerda}>
+                Motivo da perda: <strong>{textoMotivo(cliente.motivo_perda, cliente.motivo_perda_texto)}</strong>
+              </p>
+            )}
             <p className={styles.meta}>
               {cliente.origem !== "formulario"
                 ? "Adicionado à mão"
@@ -226,6 +238,13 @@ export default async function PaginaCliente({ params, searchParams }) {
               {" · "}
               {ultimoContacto ? `Último contacto ${tempoRelativo(ultimoContacto.criado_em)}` : "Ainda sem contactos registados"}
             </p>
+
+            {/* etiquetas do lead: pastilhas + botão para as mudar (components/clientes/EtiquetasLead.js) */}
+            <EtiquetasLead
+              clienteId={cliente.id}
+              etiquetas={etiquetasRes.data ?? []}
+              escolhidas={(etiquetasLeadRes.data ?? []).map((e) => e.etiqueta_id)}
+            />
 
             {/* contactos clicáveis: mailto abre o email, tel liga (no telemóvel) */}
             <div className={styles.contactos}>
@@ -277,7 +296,7 @@ export default async function PaginaCliente({ params, searchParams }) {
               </span>
             </div>
           </div>
-          <BotoesFase cliente={cliente} grande className={styles.fases} />
+          <BotoesFase cliente={{ id: cliente.id, estado: cliente.estado, nome: cliente.nome }} grande className={styles.fases} />
         </div>
       </header>
 

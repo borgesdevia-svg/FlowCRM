@@ -8,10 +8,12 @@
 
 import { lerEuros } from "@/lib/dinheiro";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { guardarCliente } from "@/lib/acoes/clientes";
 import { ESTADOS, obterEstado, formatarEuros } from "@/lib/estados";
 import Icone from "@/components/Icone";
+import JanelaMotivoPerda from "./JanelaMotivoPerda";
+import { textoMotivo } from "@/lib/motivosPerda";
 import styles from "./FormCliente.module.css";
 
 export default function FormCliente({ cliente = {}, membros = null, comPrevia = false, children }) {
@@ -26,6 +28,32 @@ export default function FormCliente({ cliente = {}, membros = null, comPrevia = 
   const [previa, setPrevia] = useState(v);
   function atualizarPrevia(e) {
     setPrevia(Object.fromEntries(new FormData(e.currentTarget)));
+  }
+
+  // Motivo de perda: escolher «Perdido» abre a janela do motivo (só quando o lead ainda não
+  // estava perdido). Cancelar volta a escolher a fase de antes. O motivo segue com o formulário.
+  const jaPerdido = aEditar && cliente.estado === "perdido";
+  const [motivo, setMotivo] = useState(null); // { motivo, texto } ou null
+  const [pedirMotivo, setPedirMotivo] = useState(false);
+  const faseAntes = useRef(v.estado ?? "novo");
+  const grupoFases = useRef(null);
+
+  function mudarFase(chave) {
+    if (chave === "perdido" && !jaPerdido && !motivo) {
+      setPedirMotivo(true);
+      return;
+    }
+    faseAntes.current = chave;
+    if (chave !== "perdido") setMotivo(null); // saiu de Perdido: o motivo já não conta
+  }
+
+  function cancelarMotivo() {
+    setPedirMotivo(false);
+    const anterior = grupoFases.current?.querySelector(`input[name="estado"][value="${faseAntes.current}"]`);
+    if (anterior) {
+      anterior.checked = true;
+      setPrevia((p) => ({ ...p, estado: faseAntes.current }));
+    }
   }
 
   const campos = (
@@ -101,17 +129,44 @@ export default function FormCliente({ cliente = {}, membros = null, comPrevia = 
 
         {/* Fase: botões de opção (radio). Só um pode estar escolhido.
             Cada opção tem a cor do estado; o CSS realça a escolhida. */}
-        <div className={styles.estados} role="radiogroup" aria-labelledby="titulo-fase">
+        <div className={styles.estados} role="radiogroup" aria-labelledby="titulo-fase" ref={grupoFases}>
           <p id="titulo-fase" className={styles.rotulo}>Fase</p>
           <div className={styles.opcoes}>
             {ESTADOS.map((e) => (
               <label key={e.chave} className={styles.opcao} style={{ "--cor": e.cor }}>
-                <input type="radio" name="estado" value={e.chave} defaultChecked={(v.estado ?? "novo") === e.chave} />
+                <input
+                  type="radio"
+                  name="estado"
+                  value={e.chave}
+                  defaultChecked={(v.estado ?? "novo") === e.chave}
+                  onChange={() => mudarFase(e.chave)}
+                />
                 <span>{e.texto}</span>
               </label>
             ))}
           </div>
+          {motivo && (
+            <p className={styles.motivo}>
+              Motivo da perda: <strong>{textoMotivo(motivo.motivo, motivo.texto)}</strong>{" "}
+              <button type="button" className={styles.mudarMotivo} onClick={() => setPedirMotivo(true)}>
+                Mudar
+              </button>
+              <input type="hidden" name="motivo_perda" value={motivo.motivo} />
+              <input type="hidden" name="motivo_perda_texto" value={motivo.texto} />
+            </p>
+          )}
           {erros.estado && <p className="erro-campo">{erros.estado}</p>}
+          {pedirMotivo && (
+            <JanelaMotivoPerda
+              nome={(v.nome ?? "").trim()}
+              aoCancelar={motivo ? () => setPedirMotivo(false) : cancelarMotivo}
+              aoEscolher={(escolha) => {
+                setMotivo(escolha);
+                setPedirMotivo(false);
+                faseAntes.current = "perdido";
+              }}
+            />
+          )}
         </div>
 
         <div className={styles.duasColunas}>

@@ -97,6 +97,18 @@
   white-space: nowrap;
 }
 
+/* "Motivo da perda: Preço", logo por baixo do nome (só nos leads perdidos) */
+.motivoPerda {
+  color: var(--cor-texto-suave);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.motivoPerda strong {
+  color: color-mix(in srgb, var(--cor) 50%, white);
+  font-weight: 600;
+}
+
 .meta {
   color: var(--cor-texto-fraco);
   font-size: 0.9rem;

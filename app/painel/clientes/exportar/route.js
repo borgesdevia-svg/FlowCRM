@@ -1,83 +1,80 @@
 import { obterSessao } from "@/lib/sessao";
-import { ESTADOS, obterEstado } from "@/lib/estados";
+import { obterEstado } from "@/lib/estados";
 import { termoPesquisa } from "@/lib/texto";
+import { obterOrdem } from "@/lib/ordemLeads";
+import { argumentosRpc, lerFiltros, lerIds } from "@/lib/filtrosLeads";
+import { dataLisboaCsv, gerarCsv, numeroCsv } from "@/lib/csv";
+import { hojeEmPortugal } from "@/lib/datas";
 
 // ROUTE HANDLER: em vez de uma página, este ficheiro devolve um ficheiro CSV para descarregar.
-// Rota: GET /painel/clientes/exportar?q=...&estado=...
-// Exporta os mesmos clientes que a lista mostra (mesma pesquisa e mesmo filtro).
-// O RLS aplica-se: o admin exporta os da empresa, o comercial só os seus.
-
-// Prepara um valor para uma célula do CSV.
-function celula(valor) {
-  let texto = valor === null || valor === undefined ? "" : String(valor);
-
-  // Segurança ("CSV injection"): no Excel, uma célula que começa por = + - @ é uma FÓRMULA.
-  // Como os nomes podem vir do formulário público (qualquer pessoa escreve lá),
-  // pomos um apóstrofo antes, para o Excel mostrar o texto em vez de o executar.
-  if (/^[=+\-@\t\r]/.test(texto)) texto = "'" + texto;
-
-  // aspas, ponto e vírgula ou mudanças de linha obrigam a pôr o texto entre aspas
-  // (e as aspas de dentro escrevem-se a dobrar)
-  if (/[";\n\r]/.test(texto)) texto = `"${texto.replace(/"/g, '""')}"`;
-  return texto;
-}
+// Rota: GET /painel/clientes/exportar?<os mesmos filtros da lista>[&ids=<uuid>,<uuid>]
+// Exporta os mesmos leads que a lista mostra (pesquisa, fase, responsável, etiquetas, origem,
+// datas e ordem), ou só os selecionados se vier "ids".
+// O RLS aplica-se (função leads_filtrados, migração 48): o admin exporta os da empresa,
+// o comercial só os seus.
 
 export async function GET(request) {
-  const { supabase } = await obterSessao(); // sem sessão, manda para o login
+  const { supabase, eAdmin } = await obterSessao(); // sem sessão, manda para o login
 
-  // os mesmos filtros da lista de clientes
   const parametros = request.nextUrl.searchParams;
-  const estado = parametros.get("estado") ?? "";
-  const termo = (parametros.get("q") ?? "").replace(/[%,()]/g, "").trim();
+  const filtros = lerFiltros(parametros, { eAdmin });
+  const ordem = obterOrdem(filtros.ordem);
+  // só os selecionados (até 500); "ids" presente mas sem nenhum válido não exporta nada
+  const pedidosIds = parametros.has("ids") ? lerIds(parametros.get("ids")) : null;
 
   // ESCALA: o Supabase devolve no máximo 1000 linhas por pedido. Para exportar TODOS
-  // os clientes, pedimos em blocos de BLOCO (0-999, 1000-1999, ...) até vir um bloco incompleto.
-  // A ordem tem desempate pelo id, para nenhum cliente saltar ou repetir entre blocos.
+  // os leads, pedimos em blocos de BLOCO (0-999, 1000-1999, ...) até vir um bloco incompleto.
+  // A ordem tem desempate pelo id, para nenhum lead saltar ou repetir entre blocos.
   const BLOCO = 1000;
-  const procura = termoPesquisa(termo); // pesquisa sem ligar a acentos nem maiúsculas (migração 07)
+  // os selecionados exportam-se sejam de que fase ou filtro forem
+  const args = pedidosIds ? argumentosRpc(lerFiltros({}), "") : argumentosRpc(filtros, termoPesquisa(filtros.q));
   const data = [];
-  for (let inicio = 0; ; inicio += BLOCO) {
-    let consulta = supabase
-      .from("clientes")
-      .select("nome, email, telefone, estado, valor_previsto, origem, criado_em, perfis(nome)")
-      .order("criado_em", { ascending: false })
-      .order("id", { ascending: true });
-    if (ESTADOS.some((e) => e.chave === estado)) consulta = consulta.eq("estado", estado);
-    if (procura) consulta = consulta.like("pesquisa", `%${procura}%`);
+  if (!pedidosIds || pedidosIds.length) {
+    for (let inicio = 0; ; inicio += BLOCO) {
+      let consulta = supabase
+        .rpc("leads_filtrados", args)
+        .select(
+          "id, nome, email, telefone, estado, valor_previsto, origem, criado_em, perfis(nome), clientes_etiquetas(etiquetas(nome))"
+        )
+        .order(ordem.coluna, { ascending: ordem.ascendente, nullsFirst: false })
+        .order("id", { ascending: true });
+      if (pedidosIds) consulta = consulta.in("id", pedidosIds);
 
-    const { data: bloco, error } = await consulta.range(inicio, inicio + BLOCO - 1);
-    if (error) return new Response("Não foi possível exportar os leads.", { status: 500 });
-    data.push(...bloco);
-    if (bloco.length < BLOCO) break;
+      const { data: bloco, error } = await consulta.range(inicio, inicio + BLOCO - 1);
+      if (error) return new Response("Não foi possível exportar os leads.", { status: 500 });
+      data.push(...bloco);
+      if (bloco.length < BLOCO) break;
+    }
   }
 
-  // uma linha de títulos + uma linha por cliente; colunas separadas por ";"
-  const titulos = ["Nome", "Email", "Telefone", "Estado", "Valor previsto (€)", "Responsável", "Origem", "Criado em"];
-  const linhas = data.map((c) =>
-    [
-      c.nome,
-      c.email,
-      c.telefone,
-      obterEstado(c.estado).texto,
-      c.valor_previsto !== null ? String(c.valor_previsto).replace(".", ",") : "", // vírgula decimal (PT)
-      c.perfis?.nome ?? "Por atribuir",
-      c.origem === "formulario" ? "Formulário" : "Manual",
-      c.criado_em.slice(0, 10), // só a data, AAAA-MM-DD
-    ]
-      .map(celula)
-      .join(";")
-  );
+  const titulos = ["Nome", "Email", "Telefone", "Fase", "Valor previsto (€)", "Responsável", "Origem", "Etiquetas", "Criado em"];
+  const linhas = data.map((c) => [
+    c.nome,
+    c.email,
+    c.telefone,
+    obterEstado(c.estado).texto,
+    numeroCsv(c.valor_previsto),
+    c.perfis?.nome ?? "Por atribuir",
+    c.origem === "formulario" ? "Formulário" : "Manual",
+    (c.clientes_etiquetas ?? [])
+      .map((ce) => ce.etiquetas?.nome)
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, "pt"))
+      .join(", "),
+    dataLisboaCsv(c.criado_em), // só a data (AAAA-MM-DD), no dia de Portugal
+  ]);
 
-  // "\uFEFF" (BOM) no início diz ao Excel que o ficheiro é UTF-8: assim os acentos aparecem bem.
-  // "\r\n" é a mudança de linha que o Excel espera.
-  const csv = "\uFEFF" + [titulos.join(";"), ...linhas].join("\r\n");
-  const hoje = new Date().toISOString().slice(0, 10);
+  // a coluna Telefone aceita o "+" dos números internacionais (lib/csv.js)
+  const tipos = titulos.map((t) => (t === "Telefone" ? "telefone" : null));
+  const csv = gerarCsv(titulos, linhas, tipos);
+  const hoje = hojeEmPortugal();
+  const nome = pedidosIds ? `leads-selecionados-${hoje}.csv` : `leads-${hoje}.csv`;
 
   return new Response(csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
       // "attachment" = o browser descarrega o ficheiro em vez de o mostrar
-      "Content-Disposition": `attachment; filename="leads-${hoje}.csv"`,
+      "Content-Disposition": `attachment; filename="${nome}"`,
       "Cache-Control": "no-store", // dados privados: não guardar em cache
     },
   });

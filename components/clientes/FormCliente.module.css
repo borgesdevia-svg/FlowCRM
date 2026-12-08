@@ -290,3 +290,26 @@
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+/* "Motivo da perda: Preço · Mudar", por baixo das fases (quando se escolhe Perdido) */
+.motivo {
+  margin-top: 8px;
+  color: var(--cor-texto-suave);
+  font-size: 0.88rem;
+  overflow-wrap: anywhere;
+}
+
+.motivo strong {
+  color: var(--cor-texto);
+  font-weight: 600;
+}
+
+.mudarMotivo {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cor-destaque-claro);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

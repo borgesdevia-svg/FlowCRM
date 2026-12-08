@@ -4,6 +4,7 @@ import { obterSessao } from "@/lib/sessao";
 import AvisoPro from "@/components/painel/AvisoPro";
 import { formatarEuros } from "@/lib/estados";
 import { PERIODOS, inicioPeriodo, mediaDias, taxaFecho, textoDias } from "@/lib/relatorios";
+import { resumoMotivos } from "@/lib/motivosPerda";
 import Grafico from "@/components/painel/Grafico";
 import IndicadorLink from "@/components/painel/IndicadorLink";
 import styles from "./relatorios.module.css";
@@ -12,7 +13,8 @@ import styles from "./relatorios.module.css";
 // Como vendeu cada pessoa da equipa num período (30 dias, 90 dias ou este ano):
 //  1) totais da equipa em cima;
 //  2) gráfico de barras com o valor ganho por pessoa;
-//  3) tabela com uma linha por pessoa.
+//  3) "Porque se perdem leads": quantos perdidos por motivo (migração 49);
+//  4) tabela com uma linha por pessoa.
 // ESCALA: os números vêm já contados da função relatorio_equipa (migração 22),
 // por isso a página não lê os leads nem o histórico todo.
 export const metadata = { title: "Relatórios · FlowCRM" };
@@ -46,10 +48,14 @@ export default async function PaginaRelatorios({ searchParams }) {
   const { periodo: pedido = "30" } = await searchParams;
   const periodo = PERIODOS.find((p) => p.chave === pedido) ?? PERIODOS[0];
 
-  const [{ data: membros }, { data: linhas, error }] = await Promise.all([
+  const desde = inicioPeriodo(periodo.chave);
+  const [{ data: membros }, { data: linhas, error }, { data: linhasMotivos, error: erroMotivos }] = await Promise.all([
     supabase.from("perfis").select("id, nome").order("nome"),
-    supabase.rpc("relatorio_equipa", { p_desde: inicioPeriodo(periodo.chave) }),
+    supabase.rpc("relatorio_equipa", { p_desde: desde }),
+    // os mesmos perdidos da tabela, por motivo (o RLS decide que leads entram)
+    supabase.rpc("relatorio_motivos_perda", { p_desde: desde }),
   ]);
+  const motivos = resumoMotivos(linhasMotivos);
 
   // números de cada pessoa: toda a equipa aparece, mesmo quem está a zero
   const porPessoa = new Map((linhas ?? []).map((l) => [l.perfil_id, l]));
@@ -161,7 +167,31 @@ export default async function PaginaRelatorios({ searchParams }) {
         )}
       </section>
 
-      {/* ---------- 3) tabela: uma linha por pessoa ---------- */}
+      {/* ---------- 3) porque se perdem leads: uma barra por motivo ---------- */}
+      <section className={styles.bloco} aria-labelledby="titulo-motivos">
+        <h2 id="titulo-motivos">Porque se perdem leads</h2>
+        {erroMotivos ? (
+          <p className={styles.vazio}>Não foi possível contar os motivos. Tenta outra vez daqui a pouco.</p>
+        ) : motivos.total === 0 ? (
+          <p className={styles.vazio}>Não há leads perdidos {periodo.frase}.</p>
+        ) : (
+          <ul className={styles.motivos}>
+            {motivos.itens.map((m) => (
+              <li key={m.chave} className={m.chave === "sem_motivo" ? styles.semMotivo : undefined}>
+                <span className={styles.motivoNome}>{m.texto}</span>
+                <span className={styles.motivoBarra} aria-hidden="true">
+                  <span style={{ width: `${Math.max(m.percentagem, 1)}%` }}></span>
+                </span>
+                <span className={styles.motivoNumeros}>
+                  {numero(m.n)} <small>{m.percentagem}%</small>
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* ---------- 4) tabela: uma linha por pessoa ---------- */}
       <section className={styles.tabelaBloco} aria-label="Números de cada pessoa">
         <div className={styles.rolar}>
           <table className={styles.tabela}>
@@ -214,7 +244,7 @@ export default async function PaginaRelatorios({ searchParams }) {
       </section>
 
       <p className={styles.nota}>
-        Ganhos e perdidos contam para o responsável atual de cada lead, e só enquanto o lead continuar nessa fase. Conversão = ganhos ÷ (ganhos + perdidos).
+        Ganhos e perdidos contam para o responsável atual de cada lead, e só enquanto o lead continuar nessa fase. Conversão = ganhos ÷ (ganhos + perdidos). Os leads perdidos antes de haver motivo contam como «Sem motivo».
         Registos são as notas, chamadas, emails e reuniões que cada pessoa escreveu. O tempo até fechar só conta leads
         com o histórico de fases, que existe desde 13 de novembro de 2026.
       </p>

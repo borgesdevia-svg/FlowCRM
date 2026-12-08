@@ -140,7 +140,66 @@
   text-align: center;
 }
 
-/* ---------- 3) tabela (igual à da Equipa) ---------- */
+/* ---------- 3) porque se perdem leads: barras horizontais em CSS ---------- */
+.motivos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.motivos li {
+  display: grid;
+  grid-template-columns: minmax(150px, 260px) minmax(0, 1fr) 84px;
+  align-items: center;
+  gap: 14px;
+  font-size: 0.9rem;
+}
+
+.motivoNome {
+  overflow-wrap: anywhere;
+}
+
+.motivoBarra {
+  height: 10px;
+  border-radius: 5px;
+  background: rgb(var(--rgb-tinta) / 0.06);
+  overflow: hidden;
+}
+
+.motivoBarra span {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: var(--cor-estado-perdido);
+}
+
+.motivoNumeros {
+  text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.motivoNumeros small {
+  margin-left: 4px;
+  color: var(--cor-texto-fraco);
+  font-weight: 400;
+  font-size: 0.82rem;
+}
+
+/* leads antigos, sem motivo: barra cinzenta e texto mais apagado */
+.semMotivo .motivoNome {
+  color: var(--cor-texto-suave);
+}
+
+.semMotivo .motivoBarra span {
+  background: rgb(var(--rgb-tinta) / 0.3);
+}
+
+/* ---------- 4) tabela (igual à da Equipa) ---------- */
 .tabelaBloco {
   border-radius: 7px;
   border: 1px solid var(--cor-contorno);
@@ -229,5 +288,15 @@
 
   .areaGrafico {
     height: 190px;
+  }
+
+  /* nome do motivo numa linha, barra e números por baixo */
+  .motivos li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+  }
+
+  .motivoNome {
+    grid-column: 1 / -1;
   }
 }
