@@ -144,6 +144,18 @@
     0 0 50px 2px var(--glow-color-10, hsl(40deg 80% 80% / 10%));
 }
 
+/* orbit: o ângulo muda em cada imagem. Cada camada animada (e as sombras do brilho, que não
+   mudam) fica na sua própria camada da placa gráfica: o browser só redesenha a máscara
+   cónica, em vez de repintar a moldura inteira com sombras e misturas em cada imagem.
+   Mesmo desenho; medido nos Preços em Chrome headless sem GPU: de ~11 para 60 imagens
+   por segundo (com a CPU 4x mais lenta: de ~10 para ~50). */
+.border-glow-card--orbit::before,
+.border-glow-card--orbit::after,
+.border-glow-card--orbit > .edge-light,
+.border-glow-card--orbit > .edge-light::before {
+  will-change: transform;
+}
+
 .border-glow-inner {
   display: flex;
   flex-direction: column;
